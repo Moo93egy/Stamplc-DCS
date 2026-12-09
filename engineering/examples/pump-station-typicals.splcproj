@@ -1,0 +1,377 @@
+{
+ "format": "splc-project",
+ "version": 1,
+ "id": "7d3c1e52-91aa-4b8e-a6f1-3c2b0e9d5a10",
+ "name": "Pump station (typicals demo)",
+ "description": "Three pumps from one typical, level-controlled sequence with a STRING status text, sequence of events and MQTT publishing. The tank is simulated in the PLC.",
+ "device": {
+  "model": "StamPLC"
+ },
+ "types": "",
+ "globals": "",
+ "tags": [
+  {
+   "name": "Level",
+   "type": "REAL",
+   "init": "40.0",
+   "comment": "Tank level % (simulated)",
+   "modbus": "IR 0",
+   "mqtt": true,
+   "mqttDeadband": 1
+  },
+  {
+   "name": "StartLevel",
+   "type": "REAL",
+   "init": "70.0",
+   "comment": "Start the next pump above this level",
+   "modbus": "HR 0",
+   "modbusWrite": true
+  },
+  {
+   "name": "StopLevel",
+   "type": "REAL",
+   "init": "30.0",
+   "comment": "Stop all pumps below this level",
+   "modbus": "HR 2",
+   "modbusWrite": true
+  },
+  {
+   "name": "Inflow",
+   "type": "REAL",
+   "init": "2.0",
+   "comment": "Simulated inflow %/s",
+   "modbus": "HR 4",
+   "modbusWrite": true
+  },
+  {
+   "name": "Running",
+   "type": "INT",
+   "comment": "Pumps running",
+   "modbus": "IR 2",
+   "mqtt": true
+  },
+  {
+   "name": "StatusText",
+   "type": "STRING[40]",
+   "comment": "Station state as text (shown on the PLC, logged)"
+  },
+  {
+   "name": "Alarm",
+   "type": "BOOL",
+   "io": "%QX1.0",
+   "comment": "red LED: a pump is tripped"
+  },
+  {
+   "name": "P101_Run",
+   "type": "BOOL",
+   "io": "%QX0.0",
+   "comment": "P101 run command",
+   "typical": "ti-p101"
+  },
+  {
+   "name": "P101_Fb",
+   "type": "BOOL",
+   "io": "%IX0.0",
+   "comment": "P101 running feedback",
+   "typical": "ti-p101"
+  },
+  {
+   "name": "P101_DryRun",
+   "type": "BOOL",
+   "comment": "P101 dry-run trip",
+   "mqtt": true,
+   "typical": "ti-p101"
+  },
+  {
+   "name": "P101_AutoRun",
+   "type": "BOOL",
+   "comment": "P101 run request from the sequence",
+   "typical": "ti-p101"
+  },
+  {
+   "name": "P102_Run",
+   "type": "BOOL",
+   "io": "%QX0.1",
+   "comment": "P102 run command",
+   "typical": "ti-p102"
+  },
+  {
+   "name": "P102_Fb",
+   "type": "BOOL",
+   "io": "%IX0.1",
+   "comment": "P102 running feedback",
+   "typical": "ti-p102"
+  },
+  {
+   "name": "P102_DryRun",
+   "type": "BOOL",
+   "comment": "P102 dry-run trip",
+   "mqtt": true,
+   "typical": "ti-p102"
+  },
+  {
+   "name": "P102_AutoRun",
+   "type": "BOOL",
+   "comment": "P102 run request from the sequence",
+   "typical": "ti-p102"
+  },
+  {
+   "name": "P103_Run",
+   "type": "BOOL",
+   "io": "%QX0.2",
+   "comment": "P103 run command",
+   "typical": "ti-p103"
+  },
+  {
+   "name": "P103_Fb",
+   "type": "BOOL",
+   "io": "%IX0.2",
+   "comment": "P103 running feedback",
+   "typical": "ti-p103"
+  },
+  {
+   "name": "P103_DryRun",
+   "type": "BOOL",
+   "comment": "P103 dry-run trip",
+   "mqtt": true,
+   "typical": "ti-p103"
+  },
+  {
+   "name": "P103_AutoRun",
+   "type": "BOOL",
+   "comment": "P103 run request from the sequence",
+   "typical": "ti-p103"
+  }
+ ],
+ "objects": [
+  {
+   "name": "WD1",
+   "type": "DCS_COMMWD",
+   "area": "System",
+   "comment": "Operator station watchdog",
+   "hr": 1000
+  },
+  {
+   "name": "P101",
+   "type": "DCS_MOTOR",
+   "area": "PumpStation",
+   "comment": "Pump P101",
+   "typical": "ti-p101",
+   "hr": 1050
+  },
+  {
+   "name": "P102",
+   "type": "DCS_MOTOR",
+   "area": "PumpStation",
+   "comment": "Pump P102",
+   "typical": "ti-p102",
+   "hr": 1100
+  },
+  {
+   "name": "P103",
+   "type": "DCS_MOTOR",
+   "area": "PumpStation",
+   "comment": "Pump P103",
+   "typical": "ti-p103",
+   "hr": 1150
+  }
+ ],
+ "pous": [
+  {
+   "id": "seq",
+   "name": "Sequence",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\n  wasRunning : INT;\n  tripped : INT;\n  i : INT;\nEND_VAR",
+   "st": "(* level-controlled duty: one more pump above StartLevel, all stop below StopLevel *)\nIF Level > StartLevel THEN\n  IF NOT P101_AutoRun THEN P101_AutoRun := TRUE;\n  ELSIF NOT P102_AutoRun AND Level > StartLevel + 10.0 THEN P102_AutoRun := TRUE;\n  ELSIF NOT P103_AutoRun AND Level > StartLevel + 20.0 THEN P103_AutoRun := TRUE;\n  END_IF;\nELSIF Level < StopLevel THEN\n  P101_AutoRun := FALSE; P102_AutoRun := FALSE; P103_AutoRun := FALSE;\nEND_IF;\n\nRunning := BOOL_TO_INT(P101.RUN) + BOOL_TO_INT(P102.RUN) + BOOL_TO_INT(P103.RUN);\ntripped := BOOL_TO_INT(P101_DryRun) + BOOL_TO_INT(P102_DryRun) + BOOL_TO_INT(P103_DryRun);\nAlarm := tripped > 0;\n\n(* sequence of events: id 1 = number of pumps running changed *)\nIF Running <> wasRunning THEN\n  SOE_LOG(1, Running);\n  wasRunning := Running;\nEND_IF;\n\n(* status text *)\nIF tripped > 0 THEN\n  StatusText := CONCAT('TRIP: ', INT_TO_STRING(tripped), ' pump(s) dry');\nELSIF Running = 0 THEN\n  StatusText := 'Idle';\nELSE\n  StatusText := CONCAT(INT_TO_STRING(Running), ' running, level ', REAL_TO_STRING(TRUNC(Level)), '%');\nEND_IF;\n\n(* simulated tank, 100 ms task: each running pump drains 1.5 %/s *)\nLevel := LIMIT(0.0, Level + (Inflow - 1.5 * INT_TO_REAL(Running)) * 0.1, 100.0);\nWD1();\n"
+  },
+  {
+   "id": "typ-ti-p101",
+   "name": "P101_CTRL",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\nEND_VAR",
+   "st": "(* dry-run protection: trip below the minimum level *)\nP101_DryRun := Level < 5.0;\nP101(FB_RUN := P101_Fb, AUTO_RUN := P101_AutoRun, ILK := P101_DryRun);\nP101_Run := P101.OUT;\n",
+   "comment": "Generated from typical Pump (instance P101). Edit the typical, not this program.",
+   "typical": "ti-p101"
+  },
+  {
+   "id": "typ-ti-p102",
+   "name": "P102_CTRL",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\nEND_VAR",
+   "st": "(* dry-run protection: trip below the minimum level *)\nP102_DryRun := Level < 5.0;\nP102(FB_RUN := P102_Fb, AUTO_RUN := P102_AutoRun, ILK := P102_DryRun);\nP102_Run := P102.OUT;\n",
+   "comment": "Generated from typical Pump (instance P102). Edit the typical, not this program.",
+   "typical": "ti-p102"
+  },
+  {
+   "id": "typ-ti-p103",
+   "name": "P103_CTRL",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\nEND_VAR",
+   "st": "(* dry-run protection: trip below the minimum level *)\nP103_DryRun := Level < 10.0;\nP103(FB_RUN := P103_Fb, AUTO_RUN := P103_AutoRun, ILK := P103_DryRun);\nP103_Run := P103.OUT;\n",
+   "comment": "Generated from typical Pump (instance P103). Edit the typical, not this program.",
+   "typical": "ti-p103"
+  }
+ ],
+ "tasks": [
+  {
+   "name": "Main",
+   "intervalMs": 100,
+   "priority": 0,
+   "programs": [
+    "Sequence",
+    "P101_CTRL",
+    "P102_CTRL",
+    "P103_CTRL"
+   ]
+  }
+ ],
+ "comms": {
+  "net": {
+   "dhcp": true,
+   "ip": "192.168.1.50",
+   "mask": "255.255.255.0",
+   "gw": "192.168.1.1",
+   "hostname": ""
+  },
+  "rs485": {
+   "mode": "device",
+   "baud": 115200,
+   "parity": "N",
+   "stop": 1,
+   "unitId": 1,
+   "timeoutMs": 200
+  },
+  "modbusTcp": {
+   "server": true,
+   "port": 502,
+   "unitId": 1
+  },
+  "poll": [],
+  "can": {
+   "enabled": false,
+   "bitrate": 250000,
+   "rx": [],
+   "tx": []
+  },
+  "mqtt": {
+   "enabled": true,
+   "host": "192.168.1.10",
+   "port": 1883,
+   "clientId": "",
+   "user": "",
+   "password": "",
+   "baseTopic": "plant/pumps",
+   "keepaliveS": 30,
+   "scanMs": 500,
+   "publishMs": 60000,
+   "soe": true,
+   "retain": true,
+   "bufferKb": 256
+  }
+ },
+ "typicals": [
+  {
+   "id": "typ-pump",
+   "name": "Pump",
+   "description": "Pump with DCS_MOTOR object, run feedback input and dry-run protection",
+   "params": [
+    {
+     "name": "RUN_OUT",
+     "default": "%QX0.0",
+     "comment": "Relay that starts the pump"
+    },
+    {
+     "name": "FB_IN",
+     "default": "%IX0.0",
+     "comment": "Run feedback input"
+    },
+    {
+     "name": "LEVEL",
+     "default": "Level",
+     "comment": "Level variable for dry-run protection"
+    },
+    {
+     "name": "MIN_LEVEL",
+     "default": "5.0",
+     "comment": "Dry-run trip level"
+    },
+    {
+     "name": "AREA",
+     "default": "PumpStation"
+    }
+   ],
+   "tags": [
+    {
+     "name": "{TAG}_Run",
+     "type": "BOOL",
+     "io": "{RUN_OUT}",
+     "comment": "{TAG} run command"
+    },
+    {
+     "name": "{TAG}_Fb",
+     "type": "BOOL",
+     "io": "{FB_IN}",
+     "comment": "{TAG} running feedback"
+    },
+    {
+     "name": "{TAG}_DryRun",
+     "type": "BOOL",
+     "comment": "{TAG} dry-run trip",
+     "mqtt": true
+    },
+    {
+     "name": "{TAG}_AutoRun",
+     "type": "BOOL",
+     "comment": "{TAG} run request from the sequence"
+    }
+   ],
+   "objects": [
+    {
+     "name": "{TAG}",
+     "type": "DCS_MOTOR",
+     "area": "{AREA}",
+     "comment": "Pump {TAG}"
+    }
+   ],
+   "program": {
+    "name": "{TAG}_CTRL",
+    "vars": "VAR\nEND_VAR",
+    "st": "(* dry-run protection: trip below the minimum level *)\n{TAG}_DryRun := {LEVEL} < {MIN_LEVEL};\n{TAG}(FB_RUN := {TAG}_Fb, AUTO_RUN := {TAG}_AutoRun, ILK := {TAG}_DryRun);\n{TAG}_Run := {TAG}.OUT;\n"
+   }
+  }
+ ],
+ "typicalInstances": [
+  {
+   "id": "ti-p101",
+   "typical": "typ-pump",
+   "name": "P101",
+   "values": {
+    "RUN_OUT": "%QX0.0",
+    "FB_IN": "%IX0.0"
+   }
+  },
+  {
+   "id": "ti-p102",
+   "typical": "typ-pump",
+   "name": "P102",
+   "values": {
+    "RUN_OUT": "%QX0.1",
+    "FB_IN": "%IX0.1"
+   }
+  },
+  {
+   "id": "ti-p103",
+   "typical": "typ-pump",
+   "name": "P103",
+   "values": {
+    "RUN_OUT": "%QX0.2",
+    "FB_IN": "%IX0.2",
+    "MIN_LEVEL": "10.0"
+   }
+  }
+ ]
+}

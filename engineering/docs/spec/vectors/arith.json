@@ -1,0 +1,52 @@
+{
+ "name": "arith",
+ "source": "PROGRAM Main VAR a : INT := 32000; b : DINT := -7; c : DINT; d : UDINT := 4000000000; e : LINT; r : REAL := 1.5; l : LREAL; w : WORD := 16#F00F; x : BOOL; END_VAR\na := a + 500; c := b / 2; c := c + b MOD 3; d := d + 500000000; e := 9000000000 * 3; r := r * 3.0 - 0.25; l := EXPT(2.0, 0.5); w := ROL(w, 4) XOR SHR(w, 1); x := a < 0 AND d < 100; END_PROGRAM",
+ "stepMs": 10,
+ "timeStartUs": 0,
+ "rules": "Cold start at t=0. Before each cycle set the listed input bytes, then run every due task in priority order (inputs are NOT re-read from hardware). ramCrc32 is CRC-32 over the whole RAM (data_base + data_size bytes) after the cycle.",
+ "finalState": "RUNNING",
+ "fault": null,
+ "finalVars": {
+  "MAIN.A": "-32036",
+  "MAIN.B": "-7",
+  "MAIN.C": "-4",
+  "MAIN.D": "1205032704",
+  "MAIN.E": "27000000000",
+  "MAIN.R": "37.25",
+  "MAIN.L": "1.4142135623730951",
+  "MAIN.W": "26182",
+  "MAIN.X": "false"
+ },
+ "steps": [
+  {
+   "cycle": 0,
+   "timeUs": 0,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "dfe766da",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 1,
+   "timeUs": 10000,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "4847e681",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 2,
+   "timeUs": 20000,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "e8f532e0",
+   "outputs": "0000000000000000"
+  }
+ ]
+}

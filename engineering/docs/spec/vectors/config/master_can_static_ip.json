@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "build_hash": 2982371583,
+ "net": {
+  "dhcp": false,
+  "ip": "192.168.1.50",
+  "mask": "255.255.255.0",
+  "gw": "192.168.1.1",
+  "hostname": "line3-plc"
+ },
+ "rs485": {
+  "mode": "modbus_rtu_master",
+  "baud": 19200,
+  "parity": "E",
+  "stop": 1,
+  "unit_id": 1,
+  "timeout_ms": 200
+ },
+ "modbus_tcp": {
+  "server": true,
+  "port": 502,
+  "unit_id": 1
+ },
+ "map": [
+  {
+   "table": "ir",
+   "start": 0,
+   "count": 2,
+   "addr": 4,
+   "type": "REAL",
+   "access": "r"
+  },
+  {
+   "table": "ir",
+   "start": 2,
+   "count": 2,
+   "addr": 8,
+   "type": "REAL",
+   "access": "r"
+  },
+  {
+   "table": "coil",
+   "start": 0,
+   "count": 1,
+   "addr": 64,
+   "bit": 0,
+   "type": "BOOL",
+   "access": "r"
+  },
+  {
+   "table": "coil",
+   "start": 1,
+   "count": 1,
+   "addr": 64,
+   "bit": 1,
+   "type": "BOOL",
+   "access": "r"
+  },
+  {
+   "table": "coil",
+   "start": 2,
+   "count": 1,
+   "addr": 64,
+   "bit": 2,
+   "type": "BOOL",
+   "access": "r"
+  },
+  {
+   "table": "di",
+   "start": 1,
+   "count": 1,
+   "addr": 256,
+   "type": "BOOL",
+   "access": "r"
+  },
+  {
+   "table": "di",
+   "start": 0,
+   "count": 1,
+   "addr": 257,
+   "type": "BOOL",
+   "access": "r"
+  },
+  {
+   "table": "hr",
+   "start": 0,
+   "count": 2,
+   "addr": 260,
+   "type": "DINT",
+   "access": "rw"
+  },
+  {
+   "table": "hr",
+   "start": 10,
+   "count": 1,
+   "addr": 270,
+   "type": "INT",
+   "access": "rw"
+  },
+  {
+   "table": "coil",
+   "start": 16,
+   "count": 8,
+   "addr": 292,
+   "type": "BOOL",
+   "access": "rw"
+  }
+ ],
+ "poll": [
+  {
+   "via": "rs485",
+   "unit": 2,
+   "fc": 3,
+   "start": 100,
+   "count": 2,
+   "addr": 264,
+   "type": "REAL",
+   "period_ms": 500,
+   "status_addr": 268
+  },
+  {
+   "via": "tcp",
+   "host": "192.168.1.60",
+   "port": 502,
+   "unit": 1,
+   "fc": 16,
+   "start": 0,
+   "count": 4,
+   "addr": 272,
+   "type": "INT",
+   "period_ms": 1000,
+   "swap": true
+  },
+  {
+   "via": "rs485",
+   "unit": 3,
+   "fc": 5,
+   "start": 7,
+   "count": 1,
+   "addr": 64,
+   "bit": 0,
+   "type": "BOOL",
+   "period_ms": 200
+  }
+ ],
+ "can": {
+  "enabled": true,
+  "bitrate": 250000,
+  "rx": [
+   {
+    "id": 385,
+    "ext": false,
+    "addr": 280,
+    "len": 8,
+    "status_addr": 288,
+    "timeout_ms": 1000
+   }
+  ],
+  "tx": [
+   {
+    "id": 419364865,
+    "ext": true,
+    "addr": 290,
+    "len": 2,
+    "period_ms": 100
+   }
+  ]
+ }
+}

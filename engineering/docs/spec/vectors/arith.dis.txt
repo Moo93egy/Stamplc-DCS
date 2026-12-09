@@ -1,0 +1,62 @@
+MAIN:
+    0  LDT_S16   0
+    3  PUSH_I16  500
+    6  ADD       
+    7  SEXT16    
+    8  STT_16    0
+   11  LDT_S32   4
+   14  PUSH_I8   2
+   16  DIV       
+   17  SEXT32    
+   18  STT_32    8
+   21  LDT_S32   8
+   24  LDT_S32   4
+   27  PUSH_I8   3
+   29  MOD       
+   30  SEXT32    
+   31  ADD       
+   32  SEXT32    
+   33  STT_32    8
+   36  LDT_U32   12
+   39  PUSH_I32  500000000
+   44  ADD       
+   45  ZEXT32    
+   46  STT_32    12
+   49  PUSH_I64  9000000000
+   58  PUSH_I8   3
+   60  MUL       
+   61  STT_64    16
+   64  LDT_F32   24
+   67  PUSH_F32  3
+   72  FMUL      
+   73  FROUND32  
+   74  PUSH_F32  0.25
+   79  FSUB      
+   80  FROUND32  
+   81  STT_F32   24
+   84  PUSH_F32  2
+   89  PUSH_F32  0.5
+   94  SYS       26
+   96  STT_64    32
+   99  LDT_U16   40
+  102  PUSH_I8   4
+  104  ROL       16
+  106  ZEXT16    
+  107  LDT_U16   40
+  110  PUSH_I8   1
+  112  SHR       
+  113  ZEXT16    
+  114  XOR       
+  115  STT_16    40
+  118  LDT_S16   0
+  121  PUSH_I8   0
+  123  LT        
+  124  LDT_U32   12
+  127  PUSH_I8   100
+  129  LT        
+  130  AND       
+  131  STT_8     42
+  134  RET       
+TASK T:
+  135  CALLFB    0, 256
+  142  HALT      

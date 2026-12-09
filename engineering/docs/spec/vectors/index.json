@@ -1,0 +1,47 @@
+[
+ {
+  "name": "arith",
+  "cycles": 3,
+  "finalState": "RUNNING"
+ },
+ {
+  "name": "control",
+  "cycles": 2,
+  "finalState": "RUNNING"
+ },
+ {
+  "name": "calls",
+  "cycles": 3,
+  "finalState": "RUNNING"
+ },
+ {
+  "name": "timers_io",
+  "cycles": 40,
+  "finalState": "RUNNING"
+ },
+ {
+  "name": "fault_div0",
+  "cycles": 1,
+  "finalState": "FAULTED"
+ },
+ {
+  "name": "fault_bounds",
+  "cycles": 1,
+  "finalState": "FAULTED"
+ },
+ {
+  "name": "strings",
+  "cycles": 3,
+  "finalState": "RUNNING"
+ },
+ {
+  "name": "inout",
+  "cycles": 2,
+  "finalState": "RUNNING"
+ },
+ {
+  "name": "demo",
+  "cycles": 400,
+  "finalState": "RUNNING"
+ }
+]

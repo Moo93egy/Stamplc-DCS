@@ -1,0 +1,11 @@
+# Name,   Type, SubType,  Offset,   Size
+# 0.5.0: app slots 2 x 1.75 MiB (image ~1.2 MiB), PLC code slots 2 x 256 KiB executed from flash.
+# nvs, plcret and littlefs keep their 0.4 offsets, so settings, RETAIN and the stored program survive.
+nvs,      data, nvs,      0x9000,   0x5000
+otadata,  data, ota,      0xe000,   0x2000
+app0,     app,  ota_0,    0x10000,  0x1C0000
+app1,     app,  ota_1,    0x1D0000, 0x1C0000
+plccode,  data, 0x40,     0x390000, 0x80000
+plcret,   data, nvs,      0x410000, 0x20000
+littlefs, data, spiffs,   0x430000, 0x3C0000
+coredump, data, coredump, 0x7F0000, 0x10000

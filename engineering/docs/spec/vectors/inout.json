@@ -1,0 +1,39 @@
+{
+ "name": "inout",
+ "source": "FUNCTION Sw : BOOL VAR_IN_OUT a, b : INT; f : BOOL; END_VAR VAR t : INT; END_VAR t := a; a := b; b := t; f := NOT f; Sw := f; END_FUNCTION\nFUNCTION_BLOCK Acc VAR_INPUT add : DINT; END_VAR VAR_IN_OUT total : DINT; arr : ARRAY[0..2] OF DINT; END_VAR total := total + add; arr[1] := arr[1] + total; END_FUNCTION_BLOCK\nVAR_GLOBAL q AT %QX0.1 : BOOL; END_VAR\nPROGRAM Main VAR x : INT := 1; y : INT := 2; ok : BOOL; acc : ARRAY[1..2] OF Acc; s : DINT; v : ARRAY[0..2] OF DINT; j : INT := 2; END_VAR\nok := Sw(x, y, q); acc[j](add := 3, total := s, arr := v); SOE_LOG(7, x); END_PROGRAM",
+ "stepMs": 10,
+ "timeStartUs": 0,
+ "rules": "Cold start at t=0. Before each cycle set the listed input bytes, then run every due task in priority order (inputs are NOT re-read from hardware). ramCrc32 is CRC-32 over the whole RAM (data_base + data_size bytes) after the cycle.",
+ "finalState": "RUNNING",
+ "fault": null,
+ "finalVars": {
+  "Q": "false",
+  "MAIN.X": "1",
+  "MAIN.Y": "2",
+  "MAIN.OK": "false",
+  "MAIN.S": "6",
+  "MAIN.J": "2"
+ },
+ "steps": [
+  {
+   "cycle": 0,
+   "timeUs": 0,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "c842fb95",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 1,
+   "timeUs": 10000,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "d1f17f59",
+   "outputs": "0000000000000000"
+  }
+ ]
+}

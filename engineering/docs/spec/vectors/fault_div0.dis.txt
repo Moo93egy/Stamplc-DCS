@@ -1,0 +1,10 @@
+MAIN:
+    0  PUSH_I8   1
+    2  LDT_S32   4
+    5  DIV       
+    6  SEXT32    
+    7  STT_32    0
+   10  RET       
+TASK T:
+   11  CALLFB    0, 256
+   18  HALT      

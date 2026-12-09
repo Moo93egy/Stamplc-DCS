@@ -1,0 +1,34 @@
+// v0.5 screenshot driver: xvfb-run electron --no-sandbox scripts/shots4.cjs <outdir>
+const { app, BrowserWindow } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const out = process.argv[process.argv.length - 1];
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ width: 1560, height: 940, show: true, webPreferences: { backgroundThrottling: false, preload: path.join(__dirname, '..', 'electron', 'preload.cjs'), contextIsolation: true } });
+  win.webContents.on('console-message', (_e, level, msg) => { if (level >= 2) console.log('console:', msg); });
+  await win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const js = (code) => win.webContents.executeJavaScript(code);
+  const click = (text, sel = 'button, .tree-item, .tab') => js(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)})); if (el) { el.click(); return true; } return false; })()`);
+  const menu = async (m, item) => { await js(`(() => { const x = [...document.querySelectorAll('.menu')].find(e => e.textContent.startsWith(${JSON.stringify(m)})); x && x.click(); })()`); await sleep(150); return click(item, '.mitem'); };
+  const shot = async (name) => { await sleep(700); const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(out, name + '.png'), img.toPNG()); console.log('shot', name); };
+  await js(`localStorage.clear()`); await win.reload(); await sleep(1500);
+  await js(`window.confirm = () => true; 0`);
+  console.log('load', await menu('File', 'Load typicals, MQTT and strings example'));
+  await sleep(500);
+  await click('Build', '.toolbar button');
+  await sleep(800);
+  console.log('typ', await click('Typicals', '.tree-item'));
+  await sleep(400);
+  await shot('40-typicals');
+  await js(`(() => { const m = document.querySelector('.typicals'); if (m) m.scrollTop = m.scrollHeight; })()`);
+  await shot('41-typical-instances');
+  console.log('comms', await click('Communication', '.tree-item'));
+  await sleep(400);
+  await shot('42-mqtt');
+  console.log('tags', await click('Variable list', '.tree-item'));
+  await shot('43-tags-mqtt-string');
+  console.log('seq', await click('Sequence', '.tree-item'));
+  await shot('44-string-soe-program');
+  app.quit();
+});

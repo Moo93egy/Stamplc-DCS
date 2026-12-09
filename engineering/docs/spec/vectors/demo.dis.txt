@@ -1,0 +1,337 @@
+MOTORCONTROL:
+    0  LD_BIT    0, 0
+    4  LD_U8     256
+    7  OR        
+    8  LD_BIT    0, 1
+   12  AND       
+   13  LD_U8     257
+   16  LNOT      
+   17  AND       
+   18  STT_8     33
+   21  LDT_U8    33
+   24  ST_8      256
+   27  LDT_U8    33
+   30  ST_BIT    64, 0
+   34  LD_U8     256
+   37  STT_8     0
+   40  PUSH_I16  10000
+   43  STT_32    4
+   46  ADDR_T    0
+   49  NFB       1
+   51  LDT_U8    8
+   54  STT_8     34
+   57  LDT_U8    34
+   60  STT_8     32
+   63  LD_U8     256
+   66  STT_8     35
+   69  LDT_U8    35
+   72  ST_BIT    65, 1
+   76  RET       
+ALARMS:
+   77  LD_F32    4
+   80  PUSH_F32  45
+   85  FGT       
+   86  STT_8     0
+   89  LD_F32    4
+   92  PUSH_F32  45
+   97  FGT       
+   98  LD_F32    8
+  101  PUSH_F32  10
+  106  FLT       
+  107  OR        
+  108  STT_8     8
+  111  PUSH_I16  2000
+  114  STT_32    12
+  117  ADDR_T    8
+  120  NFB       1
+  122  LDT_U8    16
+  125  ST_8      257
+  128  LDT_U8    16
+  131  ST_BIT    64, 3
+  135  LDT_U8    16
+  138  ST_BIT    65, 0
+  142  RET       
+FILLING:
+  143  LDT_U8    8
+  146  STT_8     104
+  149  LDT_U8    32
+  152  STT_8     105
+  155  LDT_U8    56
+  158  STT_8     106
+  161  LDT_U8    80
+  164  STT_8     107
+  167  SYS       3
+  169  JZ        197
+  174  LDT_U8    8
+  177  JZ        192
+  182  SYS       0
+  184  STT_64    24
+  187  JMP       192
+  192  JMP       197
+  197  PUSH_I8   0
+  199  STT_8     108
+  202  LDT_U8    104
+  205  LD_U8     256
+  208  LD_BIT    0, 3
+  212  AND       
+  213  AND       
+  214  JZ        234
+  219  PUSH_I8   1
+  221  STT_8     108
+  224  PUSH_I8   0
+  226  STT_8     104
+  229  JMP       234
+  234  PUSH_I8   0
+  236  STT_8     109
+  239  LDT_U8    105
+  242  LD_BIT    0, 2
+  246  AND       
+  247  JZ        267
+  252  PUSH_I8   1
+  254  STT_8     109
+  257  PUSH_I8   0
+  259  STT_8     105
+  262  JMP       267
+  267  PUSH_I8   0
+  269  STT_8     110
+  272  LDT_U8    106
+  275  LDT_S32   60
+  278  PUSH_I16  3000
+  281  GE        
+  282  AND       
+  283  JZ        303
+  288  PUSH_I8   1
+  290  STT_8     110
+  293  PUSH_I8   0
+  295  STT_8     106
+  298  JMP       303
+  303  PUSH_I8   0
+  305  STT_8     111
+  308  LDT_U8    107
+  311  LD_BIT    0, 3
+  315  AND       
+  316  JZ        336
+  321  PUSH_I8   1
+  323  STT_8     111
+  326  PUSH_I8   0
+  328  STT_8     107
+  331  JMP       336
+  336  PUSH_I8   0
+  338  STT_8     112
+  341  LDT_U8    105
+  344  LD_U8     256
+  347  LNOT      
+  348  AND       
+  349  JZ        369
+  354  PUSH_I8   1
+  356  STT_8     112
+  359  PUSH_I8   0
+  361  STT_8     105
+  364  JMP       369
+  369  LDT_U8    108
+  372  JZ        392
+  377  PUSH_I8   0
+  379  STT_8     8
+  382  PUSH_I8   1
+  384  STT_8     17
+  387  JMP       392
+  392  LDT_U8    109
+  395  JZ        415
+  400  PUSH_I8   0
+  402  STT_8     32
+  405  PUSH_I8   1
+  407  STT_8     41
+  410  JMP       415
+  415  LDT_U8    110
+  418  JZ        438
+  423  PUSH_I8   0
+  425  STT_8     56
+  428  PUSH_I8   1
+  430  STT_8     65
+  433  JMP       438
+  438  LDT_U8    111
+  441  JZ        461
+  446  PUSH_I8   0
+  448  STT_8     80
+  451  PUSH_I8   1
+  453  STT_8     89
+  456  JMP       461
+  461  LDT_U8    112
+  464  JZ        484
+  469  PUSH_I8   0
+  471  STT_8     32
+  474  PUSH_I8   1
+  476  STT_8     41
+  479  JMP       484
+  484  LDT_U8    108
+  487  JZ        512
+  492  PUSH_I8   1
+  494  STT_8     32
+  497  PUSH_I8   1
+  499  STT_8     40
+  502  SYS       0
+  504  STT_64    48
+  507  JMP       512
+  512  LDT_U8    109
+  515  JZ        540
+  520  PUSH_I8   1
+  522  STT_8     56
+  525  PUSH_I8   1
+  527  STT_8     64
+  530  SYS       0
+  532  STT_64    72
+  535  JMP       540
+  540  LDT_U8    110
+  543  JZ        568
+  548  PUSH_I8   1
+  550  STT_8     80
+  553  PUSH_I8   1
+  555  STT_8     88
+  558  SYS       0
+  560  STT_64    96
+  563  JMP       568
+  568  LDT_U8    111
+  571  JZ        596
+  576  PUSH_I8   1
+  578  STT_8     8
+  581  PUSH_I8   1
+  583  STT_8     16
+  586  SYS       0
+  588  STT_64    24
+  591  JMP       596
+  596  LDT_U8    112
+  599  JZ        624
+  604  PUSH_I8   1
+  606  STT_8     8
+  609  PUSH_I8   1
+  611  STT_8     16
+  614  SYS       0
+  616  STT_64    24
+  619  JMP       624
+  624  LDT_U8    8
+  627  JZ        647
+  632  SYS       0
+  634  LDT_64    24
+  637  SUB       
+  638  SEXT32    
+  639  STT_32    12
+  642  JMP       647
+  647  LDT_U8    32
+  650  JZ        670
+  655  SYS       0
+  657  LDT_64    48
+  660  SUB       
+  661  SEXT32    
+  662  STT_32    36
+  665  JMP       670
+  670  LDT_U8    56
+  673  JZ        693
+  678  SYS       0
+  680  LDT_64    72
+  683  SUB       
+  684  SEXT32    
+  685  STT_32    60
+  688  JMP       693
+  693  LDT_U8    80
+  696  JZ        716
+  701  SYS       0
+  703  LDT_64    96
+  706  SUB       
+  707  SEXT32    
+  708  STT_32    84
+  711  JMP       716
+  716  LDT_U8    32
+  719  ST_BIT    64, 1
+  723  LDT_U8    80
+  726  ST_BIT    64, 2
+  730  LDT_U8    88
+  733  JZ        763
+  738  LD_S32    260
+  741  PUSH_I8   1
+  743  ADD       
+  744  SEXT32    
+  745  ST_32     260
+  748  LDT_S16   0
+  751  PUSH_I8   1
+  753  ADD       
+  754  SEXT16    
+  755  STT_16    0
+  758  JMP       763
+  763  PUSH_I8   0
+  765  STT_8     16
+  768  PUSH_I8   0
+  770  STT_8     17
+  773  PUSH_I8   0
+  775  STT_8     40
+  778  PUSH_I8   0
+  780  STT_8     41
+  783  PUSH_I8   0
+  785  STT_8     64
+  788  PUSH_I8   0
+  790  STT_8     65
+  793  PUSH_I8   0
+  795  STT_8     88
+  798  PUSH_I8   0
+  800  STT_8     89
+  803  RET       
+STATISTICS:
+  804  ADDR_T    8
+  807  LDT_S16   48
+  810  SEXT32    
+  811  INDEX     4, 0, 10
+  822  LD_F32    4
+  825  STI_F32   
+  826  LDT_S16   48
+  829  PUSH_I8   1
+  831  ADD       
+  832  SEXT16    
+  833  PUSH_I8   10
+  835  MOD       
+  836  SEXT16    
+  837  STT_16    48
+  840  PUSH_F32  0
+  845  STT_F32   52
+  848  PUSH_I8   0
+  850  STT_16    50
+  853  PUSH_I8   9
+  855  STT_64    56
+  858  LDT_S16   50
+  861  LDT_64    56
+  864  LE        
+  865  JZ        911
+  870  LDT_F32   52
+  873  ADDR_T    8
+  876  LDT_S16   50
+  879  SEXT32    
+  880  INDEX     4, 0, 10
+  891  LDI_F32   
+  892  FADD      
+  893  FROUND32  
+  894  STT_F32   52
+  897  LDT_S16   50
+  900  PUSH_I8   1
+  902  ADD       
+  903  STT_16    50
+  906  JMP       858
+  911  LDT_F32   52
+  914  PUSH_F32  10
+  919  FDIV      
+  920  FROUND32  
+  921  STT_F32   4
+  924  LDT_F32   0
+  927  LD_F32    4
+  930  FMAX      
+  931  STT_F32   0
+  934  LD_U8     257
+  937  LD_BIT    1, 0
+  941  AND       
+  942  ST_BIT    65, 3
+  946  RET       
+TASK Fast:
+  947  CALLFB    0, 264
+  954  CALLFB    77, 304
+  961  CALLFB    143, 344
+  968  HALT      
+TASK Slow:
+  969  CALLFB    804, 464
+  976  HALT      

@@ -1,0 +1,11 @@
+MAIN:
+    0  ADDR_T    0
+    3  LDT_S16   4
+    6  SEXT32    
+    7  INDEX     2, 0, 2
+   18  PUSH_I8   1
+   20  STI_16    
+   21  RET       
+TASK T:
+   22  CALLFB    0, 256
+   29  HALT      

@@ -1,0 +1,284 @@
+{
+ "format": "splc-project",
+ "version": 1,
+ "id": "0c7e4c1a-5b2d-4e7f-9a61-3d8b2f1e4c70",
+ "name": "Tank unit (HMI demo)",
+ "description": "Tank filling unit for the StamPLC Operator demo. The tank level is simulated in the PLC so it runs on a bare board; relays 1-3 show pump, fill and drain valve.",
+ "device": {
+  "model": "StamPLC"
+ },
+ "types": "",
+ "globals": "",
+ "tags": [
+  {
+   "name": "StartPB",
+   "type": "BOOL",
+   "io": "%IX0.0",
+   "comment": "DI1 local start push button"
+  },
+  {
+   "name": "StopPB",
+   "type": "BOOL",
+   "io": "%IX0.1",
+   "comment": "DI2 local stop push button (NO)"
+  },
+  {
+   "name": "BoardTemp",
+   "type": "REAL",
+   "io": "%ID4",
+   "modbus": "IR 0",
+   "comment": "board temperature"
+  },
+  {
+   "name": "SupplyV",
+   "type": "REAL",
+   "io": "%ID8",
+   "modbus": "IR 2",
+   "comment": "supply voltage"
+  },
+  {
+   "name": "Pump",
+   "type": "BOOL",
+   "io": "%QX0.0",
+   "modbus": "COIL 0",
+   "comment": "relay 1, transfer pump"
+  },
+  {
+   "name": "FillValve",
+   "type": "BOOL",
+   "io": "%QX0.1",
+   "modbus": "COIL 1",
+   "comment": "relay 2, inlet valve"
+  },
+  {
+   "name": "DrainValve",
+   "type": "BOOL",
+   "io": "%QX0.2",
+   "modbus": "COIL 2",
+   "comment": "relay 3, outlet valve"
+  },
+  {
+   "name": "AlarmLamp",
+   "type": "BOOL",
+   "io": "%QX0.3",
+   "comment": "relay 4"
+  },
+  {
+   "name": "LedRed",
+   "type": "BOOL",
+   "io": "%QX1.0"
+  },
+  {
+   "name": "LedGreen",
+   "type": "BOOL",
+   "io": "%QX1.1"
+  },
+  {
+   "name": "CmdStart",
+   "type": "BOOL",
+   "modbus": "COIL 10",
+   "modbusWrite": true,
+   "comment": "HMI start command, reset by the PLC"
+  },
+  {
+   "name": "CmdStop",
+   "type": "BOOL",
+   "modbus": "COIL 11",
+   "modbusWrite": true,
+   "comment": "HMI stop command, reset by the PLC"
+  },
+  {
+   "name": "CmdReset",
+   "type": "BOOL",
+   "modbus": "COIL 12",
+   "modbusWrite": true,
+   "comment": "HMI alarm reset, reset by the PLC"
+  },
+  {
+   "name": "AutoMode",
+   "type": "BOOL",
+   "modbus": "COIL 13",
+   "modbusWrite": true,
+   "init": "TRUE",
+   "retain": true,
+   "comment": "automatic filling cycles"
+  },
+  {
+   "name": "ManFill",
+   "type": "BOOL",
+   "modbus": "COIL 14",
+   "modbusWrite": true,
+   "comment": "manual: open fill valve"
+  },
+  {
+   "name": "ManDrain",
+   "type": "BOOL",
+   "modbus": "COIL 15",
+   "modbusWrite": true,
+   "comment": "manual: open drain valve"
+  },
+  {
+   "name": "Running",
+   "type": "BOOL",
+   "modbus": "DI 0",
+   "comment": "unit running"
+  },
+  {
+   "name": "Alarm",
+   "type": "BOOL",
+   "modbus": "DI 1",
+   "comment": "common alarm (latched)"
+  },
+  {
+   "name": "LevelHigh",
+   "type": "BOOL",
+   "modbus": "DI 2",
+   "comment": "level above fill set point"
+  },
+  {
+   "name": "LevelLow",
+   "type": "BOOL",
+   "modbus": "DI 3",
+   "comment": "level below drain set point"
+  },
+  {
+   "name": "Overfill",
+   "type": "BOOL",
+   "modbus": "DI 4",
+   "comment": "level above 98 %"
+  },
+  {
+   "name": "TempHigh",
+   "type": "BOOL",
+   "modbus": "DI 5",
+   "comment": "board temperature above limit"
+  },
+  {
+   "name": "Level",
+   "type": "REAL",
+   "modbus": "IR 4",
+   "comment": "tank level % (simulated)"
+  },
+  {
+   "name": "Flow",
+   "type": "REAL",
+   "modbus": "IR 6",
+   "comment": "net flow %/s"
+  },
+  {
+   "name": "Step",
+   "type": "INT",
+   "modbus": "IR 8",
+   "comment": "0 idle, 1 fill, 2 settle, 3 drain"
+  },
+  {
+   "name": "Batches",
+   "type": "DINT",
+   "modbus": "HR 0",
+   "modbusWrite": true,
+   "retain": true,
+   "comment": "completed batches"
+  },
+  {
+   "name": "FillSP",
+   "type": "REAL",
+   "modbus": "HR 2",
+   "modbusWrite": true,
+   "init": "85.0",
+   "retain": true,
+   "comment": "fill set point %"
+  },
+  {
+   "name": "DrainSP",
+   "type": "REAL",
+   "modbus": "HR 4",
+   "modbusWrite": true,
+   "init": "10.0",
+   "retain": true,
+   "comment": "drain set point %"
+  },
+  {
+   "name": "TempLimit",
+   "type": "REAL",
+   "modbus": "HR 6",
+   "modbusWrite": true,
+   "init": "45.0",
+   "retain": true,
+   "comment": "temperature alarm limit °C"
+  },
+  {
+   "name": "SettleTime",
+   "type": "TIME",
+   "modbus": "HR 8",
+   "modbusWrite": true,
+   "init": "T#3s",
+   "retain": true,
+   "comment": "settle time ms"
+  }
+ ],
+ "pous": [
+  {
+   "id": "pou-unit",
+   "name": "Unit",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\n  SettleTmr : TON;\n  TempTmr : TON;\nEND_VAR",
+   "st": "(* start/stop from the panel buttons or the HMI *)\nIF CmdStop OR StopPB OR Alarm THEN\n  Running := FALSE;\nELSIF CmdStart OR StartPB THEN\n  Running := TRUE;\nEND_IF;\nCmdStart := FALSE;\nCmdStop := FALSE;\n\n(* alarms: latched until reset *)\nTempTmr(IN := BoardTemp > TempLimit, PT := T#2s);\nTempHigh := TempTmr.Q;\nIF Overfill OR TempHigh OR SupplyV < 10.0 THEN\n  Alarm := TRUE;\nEND_IF;\nIF CmdReset AND NOT (Overfill OR TempHigh) THEN\n  Alarm := FALSE;\nEND_IF;\nCmdReset := FALSE;\n\n(* filling sequence: 0 idle, 1 fill, 2 settle, 3 drain *)\nCASE Step OF\n  0: IF Running AND AutoMode THEN Step := 1; END_IF;\n  1: IF NOT Running THEN Step := 0;\n     ELSIF LevelHigh THEN Step := 2; END_IF;\n  2: IF NOT Running THEN Step := 0;\n     ELSIF SettleTmr.Q THEN Step := 3; END_IF;\n  3: IF LevelLow THEN Step := 0; Batches := Batches + 1; END_IF;\nEND_CASE;\nIF NOT AutoMode AND Step <> 3 THEN Step := 0; END_IF;\nSettleTmr(IN := Step = 2, PT := SettleTime);\n\nFillValve := (Step = 1) OR (NOT AutoMode AND Running AND ManFill AND NOT Overfill);\nDrainValve := (Step = 3) OR (NOT AutoMode AND Running AND ManDrain);\nPump := DrainValve;\n\nAlarmLamp := Alarm;\nLedRed := Alarm;\nLedGreen := Running;"
+  },
+  {
+   "id": "pou-tank",
+   "name": "TankModel",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\n  Last : REAL;\nEND_VAR",
+   "st": "(* simulated tank, 100 ms task: fill 6 %/s, drain 9 %/s *)\nLast := Level;\nIF FillValve THEN Level := Level + 0.6; END_IF;\nIF DrainValve THEN Level := Level - 0.9; END_IF;\nLevel := LIMIT(0.0, Level, 100.0);\nFlow := (Level - Last) * 10.0;\nLevelHigh := Level >= FillSP;\nLevelLow := Level <= DrainSP;\nOverfill := Level > 98.0;"
+  }
+ ],
+ "tasks": [
+  {
+   "name": "Fast",
+   "intervalMs": 20,
+   "priority": 0,
+   "programs": [
+    "Unit"
+   ]
+  },
+  {
+   "name": "Slow",
+   "intervalMs": 100,
+   "priority": 1,
+   "programs": [
+    "TankModel"
+   ]
+  }
+ ],
+ "comms": {
+  "net": {
+   "dhcp": true,
+   "ip": "192.168.1.50",
+   "mask": "255.255.255.0",
+   "gw": "192.168.1.1",
+   "hostname": ""
+  },
+  "rs485": {
+   "mode": "device",
+   "baud": 115200,
+   "parity": "N",
+   "stop": 1,
+   "unitId": 1,
+   "timeoutMs": 200
+  },
+  "modbusTcp": {
+   "server": true,
+   "port": 502,
+   "unitId": 1
+  },
+  "poll": [],
+  "can": {
+   "enabled": false,
+   "bitrate": 250000,
+   "rx": [],
+   "tx": []
+  }
+ }
+}

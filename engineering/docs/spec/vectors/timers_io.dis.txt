@@ -1,0 +1,47 @@
+MAIN:
+    0  LD_BIT    0, 0
+    4  STT_8     0
+    7  PUSH_I8   50
+    9  STT_32    4
+   12  ADDR_T    0
+   15  NFB       1
+   17  LD_BIT    0, 0
+   21  STT_8     32
+   24  PUSH_I8   50
+   26  STT_32    36
+   29  ADDR_T    32
+   32  NFB       2
+   34  LD_BIT    0, 0
+   38  STT_8     64
+   41  PUSH_I8   30
+   43  STT_32    68
+   46  ADDR_T    64
+   49  NFB       3
+   51  LD_BIT    0, 0
+   55  STT_8     96
+   58  ADDR_T    96
+   61  NFB       4
+   63  LD_BIT    0, 0
+   67  STT_8     104
+   70  ADDR_T    104
+   73  NFB       5
+   75  LDT_U8    97
+   78  LDT_U8    105
+   81  OR        
+   82  JZ        102
+   87  LDT_S16   112
+   90  PUSH_I8   1
+   92  ADD       
+   93  SEXT16    
+   94  STT_16    112
+   97  JMP       102
+  102  LDT_U8    8
+  105  ST_BIT    64, 0
+  109  LDT_U8    40
+  112  ST_BIT    64, 1
+  116  LDT_U8    72
+  119  ST_BIT    64, 2
+  123  RET       
+TASK T:
+  124  CALLFB    0, 256
+  131  HALT      

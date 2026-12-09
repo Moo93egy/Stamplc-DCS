@@ -1,0 +1,79 @@
+F:
+    0  PUSH_I16  392
+    3  PUSH_I16  400
+    6  MEMCPY    8
+    9  LD_S32    396
+   12  LD_S32    384
+   15  ADD       
+   16  SEXT32    
+   17  ST_32     396
+   20  LD_S32    396
+   23  LD_S32    388
+   26  MUL       
+   27  SEXT32    
+   28  ST_32     392
+   31  RET       
+CNT:
+   32  LDT_S16   2
+   35  LDT_S16   0
+   38  ADD       
+   39  SEXT16    
+   40  STT_16    2
+   43  LDT_S16   2
+   46  PUSH_I8   3
+   48  GT        
+   49  STT_8     8
+   52  PUSH_I8   1
+   54  STT_16    10
+   57  ADDR_T    8
+   60  NFB       8
+   62  RET       
+MAIN:
+   63  PUSH_I8   3
+   65  PUSH_I8   4
+   67  ST_32     388
+   70  ST_32     384
+   73  CALL      0
+   78  LD_S32    392
+   81  PUSH_I8   2
+   83  PUSH_I8   1
+   85  ST_32     384
+   88  ST_32     388
+   91  CALL      0
+   96  LD_S32    392
+   99  ADD       
+  100  SEXT32    
+  101  STT_32    0
+  104  PUSH_I8   2
+  106  STT_16    8
+  109  CALLFB_T  32, 8
+  116  PUSH_I8   1
+  118  STT_16    104
+  121  PUSH_I8   3
+  123  STT_64    112
+  126  LDT_S16   104
+  129  LDT_64    112
+  132  LE        
+  133  JZ        200
+  138  ADDR_T    32
+  141  LDT_S16   104
+  144  SEXT32    
+  145  INDEX     24, 1, 3
+  156  PUSH_I8   0
+  158  ADD       
+  159  LDT_S16   104
+  162  STI_16    
+  163  ADDR_T    32
+  166  LDT_S16   104
+  169  SEXT32    
+  170  INDEX     24, 1, 3
+  181  CALLFB_I  32
+  186  LDT_S16   104
+  189  PUSH_I8   1
+  191  ADD       
+  192  STT_16    104
+  195  JMP       126
+  200  RET       
+TASK T:
+  201  CALLFB    63, 256
+  208  HALT      

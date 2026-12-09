@@ -1,0 +1,108 @@
+SW:
+    0  PUSH_I16  332
+    3  PUSH_I16  336
+    6  MEMCPY    4
+    9  LD_U32    320
+   12  LDI_S16   
+   13  ST_16     334
+   16  LD_U32    320
+   19  LD_U32    324
+   22  LDI_S16   
+   23  STI_16    
+   24  LD_U32    324
+   27  LD_S16    334
+   30  STI_16    
+   31  LD_U32    328
+   34  DUP       
+   35  PUSH_I8   3
+   37  SHR       
+   38  SWAP      
+   39  PUSH_I8   7
+   41  AND       
+   42  LD_U32    328
+   45  DUP       
+   46  PUSH_I8   3
+   48  SHR       
+   49  SWAP      
+   50  PUSH_I8   7
+   52  AND       
+   53  LDI_BIT   
+   54  LNOT      
+   55  STI_BIT   
+   56  LD_U32    328
+   59  DUP       
+   60  PUSH_I8   3
+   62  SHR       
+   63  SWAP      
+   64  PUSH_I8   7
+   66  AND       
+   67  LDI_BIT   
+   68  ST_8      332
+   71  RET       
+ACC:
+   72  LDT_U32   4
+   75  LDT_U32   4
+   78  LDI_S32   
+   79  LDT_S32   0
+   82  ADD       
+   83  SEXT32    
+   84  STI_32    
+   85  LDT_U32   8
+   88  PUSH_I8   1
+   90  INDEX     4, 0, 3
+  101  LDT_U32   8
+  104  PUSH_I8   1
+  106  INDEX     4, 0, 3
+  117  LDI_S32   
+  118  LDT_U32   4
+  121  LDI_S32   
+  122  ADD       
+  123  SEXT32    
+  124  STI_32    
+  125  RET       
+MAIN:
+  126  ADDR_T    0
+  129  ADDR_T    2
+  132  PUSH_I16  513
+  135  ST_32     328
+  138  ST_32     324
+  141  ST_32     320
+  144  CALL      0
+  149  LD_U8     332
+  152  STT_8     4
+  155  ADDR_T    8
+  158  LDT_S16   56
+  161  SEXT32    
+  162  INDEX     16, 1, 2
+  173  PUSH_I8   0
+  175  ADD       
+  176  PUSH_I8   3
+  178  STI_32    
+  179  ADDR_T    8
+  182  LDT_S16   56
+  185  SEXT32    
+  186  INDEX     16, 1, 2
+  197  PUSH_I8   4
+  199  ADD       
+  200  ADDR_T    40
+  203  STI_32    
+  204  ADDR_T    8
+  207  LDT_S16   56
+  210  SEXT32    
+  211  INDEX     16, 1, 2
+  222  PUSH_I8   8
+  224  ADD       
+  225  ADDR_T    44
+  228  STI_32    
+  229  ADDR_T    8
+  232  LDT_S16   56
+  235  SEXT32    
+  236  INDEX     16, 1, 2
+  247  CALLFB_I  72
+  252  PUSH_I8   7
+  254  LDT_S16   0
+  257  SYS       80
+  259  RET       
+TASK T:
+  260  CALLFB    126, 256
+  267  HALT      

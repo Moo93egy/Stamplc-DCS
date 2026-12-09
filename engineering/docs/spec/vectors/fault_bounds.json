@@ -1,0 +1,28 @@
+{
+ "name": "fault_bounds",
+ "source": "PROGRAM Main VAR a : ARRAY[0..1] OF INT; i : INT := 2; END_VAR a[i] := 1; END_PROGRAM",
+ "stepMs": 10,
+ "timeStartUs": 0,
+ "rules": "Cold start at t=0. Before each cycle set the listed input bytes, then run every due task in priority order (inputs are NOT re-read from hardware). ramCrc32 is CRC-32 over the whole RAM (data_base + data_size bytes) after the cycle.",
+ "finalState": "FAULTED",
+ "fault": {
+  "code": 2,
+  "name": "BOUNDS",
+  "pc": 7
+ },
+ "finalVars": {
+  "MAIN.I": "2"
+ },
+ "steps": [
+  {
+   "cycle": 0,
+   "timeUs": 0,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a0690b2b",
+   "outputs": "0000000000000000"
+  }
+ ]
+}

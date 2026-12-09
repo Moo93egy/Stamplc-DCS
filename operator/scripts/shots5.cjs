@@ -1,0 +1,40 @@
+// v0.5 screenshot driver: electron scripts/shots4.cjs <outdir>
+const { app, BrowserWindow } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const out = process.argv[process.argv.length - 1];
+app.commandLine.appendSwitch('no-sandbox');
+app.setPath('documents', fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hmidoc-')));
+require('../electron/main.cjs');
+app.whenReady().then(async () => {
+  await new Promise((r) => setTimeout(r, 300));
+  const win = BrowserWindow.getAllWindows()[0];
+  win.setSize(1560, 940);
+  win.webContents.on('console-message', (_e, level, msg) => { if (level >= 2) console.log('console:', msg); });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const js = (code) => Promise.race([win.webContents.executeJavaScript(code), new Promise((r) => setTimeout(() => { console.log('js timeout', code.slice(0, 80)); r(null); }, 5000))]);
+  const click = (text, sel = 'button, .nav-item') => js(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)})); if (el) { el.click(); return true; } return false; })()`);
+  const shot = async (name) => { await sleep(700); console.log('capturing', name); const img = await Promise.race([win.webContents.capturePage(), new Promise((_, j) => setTimeout(() => j(new Error('capture timeout')), 10000))]); fs.writeFileSync(path.join(out, name + '.png'), img.toPNG()); console.log('shot', name); };
+  const setSelect = (sel, value) => js(`(() => { const s = document.querySelector(${JSON.stringify(sel)}); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, ${JSON.stringify(value)}); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  const clickSym = (match) => js(`(() => { const el = [...document.querySelectorAll('.run-click, svg .el')].find(g => g.textContent.includes(${JSON.stringify(match)})); if (!el) return false; el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; })()`);
+  await sleep(1500);
+  await js(`localStorage.clear()`); win.reload(); await sleep(1500);
+  console.log('demo', await setSelect('.topbar select[title="Load a demo project"]', 'objects'));
+  await sleep(500);
+  await click('Runtime', '.mode-switch button');
+  await sleep(5000);
+  console.log('simpanel', await click('Simulator', '.run-nav button'));
+  await sleep(400);
+  for (const d of ['DI2', 'DI3', 'DI2', 'DI4', 'DI3']) { await click(d, '.sim-panel button'); await sleep(450); }
+  await sleep(1500);
+  console.log('soe', await click('SOE', '.run-nav button'));
+  await sleep(1200);
+  await shot('60-sequence-of-events');
+  console.log('texts', await click('Event texts', '.page-head button'));
+  await sleep(300);
+  await click('Add text', '.soe-texts button');
+  await sleep(300);
+  await js(`(() => { const t = document.querySelector('.soe-texts input.wide'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(t, 'Batch {v} started'); t.dispatchEvent(new Event('input', { bubbles: true })); return 0; })()`);
+  await shot('61-soe-event-texts');
+  app.quit();
+});

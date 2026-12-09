@@ -1,0 +1,29 @@
+{
+ "name": "fault_div0",
+ "source": "PROGRAM Main VAR a, b : DINT; END_VAR a := 1 / b; END_PROGRAM",
+ "stepMs": 10,
+ "timeStartUs": 0,
+ "rules": "Cold start at t=0. Before each cycle set the listed input bytes, then run every due task in priority order (inputs are NOT re-read from hardware). ramCrc32 is CRC-32 over the whole RAM (data_base + data_size bytes) after the cycle.",
+ "finalState": "FAULTED",
+ "fault": {
+  "code": 1,
+  "name": "DIV0",
+  "pc": 5
+ },
+ "finalVars": {
+  "MAIN.A": "0",
+  "MAIN.B": "0"
+ },
+ "steps": [
+  {
+   "cycle": 0,
+   "timeUs": 0,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "0a60c3a0",
+   "outputs": "0000000000000000"
+  }
+ ]
+}

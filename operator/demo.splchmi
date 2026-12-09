@@ -1,0 +1,1440 @@
+{
+ "format": "splc-hmi",
+ "version": 1,
+ "name": "Tank unit HMI",
+ "plc": {
+  "host": "192.168.4.1",
+  "port": 502,
+  "unitId": 1,
+  "pollMs": 300,
+  "timeoutMs": 1000
+ },
+ "source": {
+  "projectName": "Tank unit (HMI demo)",
+  "importedAt": "2026-12-07T11:28:20.491Z",
+  "from": "file"
+ },
+ "plcProject": {
+  "format": "splc-project",
+  "version": 1,
+  "id": "0c7e4c1a-5b2d-4e7f-9a61-3d8b2f1e4c70",
+  "name": "Tank unit (HMI demo)",
+  "description": "Tank filling unit for the StamPLC Operator demo. The tank level is simulated in the PLC so it runs on a bare board; relays 1-3 show pump, fill and drain valve.",
+  "device": {
+   "model": "StamPLC"
+  },
+  "types": "",
+  "globals": "",
+  "tags": [
+   {
+    "name": "StartPB",
+    "type": "BOOL",
+    "io": "%IX0.0",
+    "comment": "DI1 local start push button"
+   },
+   {
+    "name": "StopPB",
+    "type": "BOOL",
+    "io": "%IX0.1",
+    "comment": "DI2 local stop push button (NO)"
+   },
+   {
+    "name": "BoardTemp",
+    "type": "REAL",
+    "io": "%ID4",
+    "modbus": "IR 0",
+    "comment": "board temperature"
+   },
+   {
+    "name": "SupplyV",
+    "type": "REAL",
+    "io": "%ID8",
+    "modbus": "IR 2",
+    "comment": "supply voltage"
+   },
+   {
+    "name": "Pump",
+    "type": "BOOL",
+    "io": "%QX0.0",
+    "modbus": "COIL 0",
+    "comment": "relay 1, transfer pump"
+   },
+   {
+    "name": "FillValve",
+    "type": "BOOL",
+    "io": "%QX0.1",
+    "modbus": "COIL 1",
+    "comment": "relay 2, inlet valve"
+   },
+   {
+    "name": "DrainValve",
+    "type": "BOOL",
+    "io": "%QX0.2",
+    "modbus": "COIL 2",
+    "comment": "relay 3, outlet valve"
+   },
+   {
+    "name": "AlarmLamp",
+    "type": "BOOL",
+    "io": "%QX0.3",
+    "comment": "relay 4"
+   },
+   {
+    "name": "LedRed",
+    "type": "BOOL",
+    "io": "%QX1.0"
+   },
+   {
+    "name": "LedGreen",
+    "type": "BOOL",
+    "io": "%QX1.1"
+   },
+   {
+    "name": "CmdStart",
+    "type": "BOOL",
+    "modbus": "COIL 10",
+    "modbusWrite": true,
+    "comment": "HMI start command, reset by the PLC"
+   },
+   {
+    "name": "CmdStop",
+    "type": "BOOL",
+    "modbus": "COIL 11",
+    "modbusWrite": true,
+    "comment": "HMI stop command, reset by the PLC"
+   },
+   {
+    "name": "CmdReset",
+    "type": "BOOL",
+    "modbus": "COIL 12",
+    "modbusWrite": true,
+    "comment": "HMI alarm reset, reset by the PLC"
+   },
+   {
+    "name": "AutoMode",
+    "type": "BOOL",
+    "modbus": "COIL 13",
+    "modbusWrite": true,
+    "init": "TRUE",
+    "retain": true,
+    "comment": "automatic filling cycles"
+   },
+   {
+    "name": "ManFill",
+    "type": "BOOL",
+    "modbus": "COIL 14",
+    "modbusWrite": true,
+    "comment": "manual: open fill valve"
+   },
+   {
+    "name": "ManDrain",
+    "type": "BOOL",
+    "modbus": "COIL 15",
+    "modbusWrite": true,
+    "comment": "manual: open drain valve"
+   },
+   {
+    "name": "Running",
+    "type": "BOOL",
+    "modbus": "DI 0",
+    "comment": "unit running"
+   },
+   {
+    "name": "Alarm",
+    "type": "BOOL",
+    "modbus": "DI 1",
+    "comment": "common alarm (latched)"
+   },
+   {
+    "name": "LevelHigh",
+    "type": "BOOL",
+    "modbus": "DI 2",
+    "comment": "level above fill set point"
+   },
+   {
+    "name": "LevelLow",
+    "type": "BOOL",
+    "modbus": "DI 3",
+    "comment": "level below drain set point"
+   },
+   {
+    "name": "Overfill",
+    "type": "BOOL",
+    "modbus": "DI 4",
+    "comment": "level above 98 %"
+   },
+   {
+    "name": "TempHigh",
+    "type": "BOOL",
+    "modbus": "DI 5",
+    "comment": "board temperature above limit"
+   },
+   {
+    "name": "Level",
+    "type": "REAL",
+    "modbus": "IR 4",
+    "comment": "tank level % (simulated)"
+   },
+   {
+    "name": "Flow",
+    "type": "REAL",
+    "modbus": "IR 6",
+    "comment": "net flow %/s"
+   },
+   {
+    "name": "Step",
+    "type": "INT",
+    "modbus": "IR 8",
+    "comment": "0 idle, 1 fill, 2 settle, 3 drain"
+   },
+   {
+    "name": "Batches",
+    "type": "DINT",
+    "modbus": "HR 0",
+    "modbusWrite": true,
+    "retain": true,
+    "comment": "completed batches"
+   },
+   {
+    "name": "FillSP",
+    "type": "REAL",
+    "modbus": "HR 2",
+    "modbusWrite": true,
+    "init": "85.0",
+    "retain": true,
+    "comment": "fill set point %"
+   },
+   {
+    "name": "DrainSP",
+    "type": "REAL",
+    "modbus": "HR 4",
+    "modbusWrite": true,
+    "init": "10.0",
+    "retain": true,
+    "comment": "drain set point %"
+   },
+   {
+    "name": "TempLimit",
+    "type": "REAL",
+    "modbus": "HR 6",
+    "modbusWrite": true,
+    "init": "45.0",
+    "retain": true,
+    "comment": "temperature alarm limit °C"
+   },
+   {
+    "name": "SettleTime",
+    "type": "TIME",
+    "modbus": "HR 8",
+    "modbusWrite": true,
+    "init": "T#3s",
+    "retain": true,
+    "comment": "settle time ms"
+   }
+  ],
+  "pous": [
+   {
+    "id": "pou-unit",
+    "name": "Unit",
+    "kind": "PROGRAM",
+    "lang": "ST",
+    "vars": "VAR\n  SettleTmr : TON;\n  TempTmr : TON;\nEND_VAR",
+    "st": "(* start/stop from the panel buttons or the HMI *)\nIF CmdStop OR StopPB OR Alarm THEN\n  Running := FALSE;\nELSIF CmdStart OR StartPB THEN\n  Running := TRUE;\nEND_IF;\nCmdStart := FALSE;\nCmdStop := FALSE;\n\n(* alarms: latched until reset *)\nTempTmr(IN := BoardTemp > TempLimit, PT := T#2s);\nTempHigh := TempTmr.Q;\nIF Overfill OR TempHigh OR SupplyV < 10.0 THEN\n  Alarm := TRUE;\nEND_IF;\nIF CmdReset AND NOT (Overfill OR TempHigh) THEN\n  Alarm := FALSE;\nEND_IF;\nCmdReset := FALSE;\n\n(* filling sequence: 0 idle, 1 fill, 2 settle, 3 drain *)\nCASE Step OF\n  0: IF Running AND AutoMode THEN Step := 1; END_IF;\n  1: IF NOT Running THEN Step := 0;\n     ELSIF LevelHigh THEN Step := 2; END_IF;\n  2: IF NOT Running THEN Step := 0;\n     ELSIF SettleTmr.Q THEN Step := 3; END_IF;\n  3: IF LevelLow THEN Step := 0; Batches := Batches + 1; END_IF;\nEND_CASE;\nIF NOT AutoMode AND Step <> 3 THEN Step := 0; END_IF;\nSettleTmr(IN := Step = 2, PT := SettleTime);\n\nFillValve := (Step = 1) OR (NOT AutoMode AND Running AND ManFill AND NOT Overfill);\nDrainValve := (Step = 3) OR (NOT AutoMode AND Running AND ManDrain);\nPump := DrainValve;\n\nAlarmLamp := Alarm;\nLedRed := Alarm;\nLedGreen := Running;"
+   },
+   {
+    "id": "pou-tank",
+    "name": "TankModel",
+    "kind": "PROGRAM",
+    "lang": "ST",
+    "vars": "VAR\n  Last : REAL;\nEND_VAR",
+    "st": "(* simulated tank, 100 ms task: fill 6 %/s, drain 9 %/s *)\nLast := Level;\nIF FillValve THEN Level := Level + 0.6; END_IF;\nIF DrainValve THEN Level := Level - 0.9; END_IF;\nLevel := LIMIT(0.0, Level, 100.0);\nFlow := (Level - Last) * 10.0;\nLevelHigh := Level >= FillSP;\nLevelLow := Level <= DrainSP;\nOverfill := Level > 98.0;"
+   }
+  ],
+  "tasks": [
+   {
+    "name": "Fast",
+    "intervalMs": 20,
+    "priority": 0,
+    "programs": [
+     "Unit"
+    ]
+   },
+   {
+    "name": "Slow",
+    "intervalMs": 100,
+    "priority": 1,
+    "programs": [
+     "TankModel"
+    ]
+   }
+  ],
+  "comms": {
+   "net": {
+    "dhcp": true,
+    "ip": "192.168.1.50",
+    "mask": "255.255.255.0",
+    "gw": "192.168.1.1",
+    "hostname": ""
+   },
+   "rs485": {
+    "mode": "device",
+    "baud": 115200,
+    "parity": "N",
+    "stop": 1,
+    "unitId": 1,
+    "timeoutMs": 200
+   },
+   "modbusTcp": {
+    "server": true,
+    "port": 502,
+    "unitId": 1
+   },
+   "poll": [],
+   "can": {
+    "enabled": false,
+    "bitrate": 250000,
+    "rx": [],
+    "tx": []
+   }
+  }
+ },
+ "tags": [
+  {
+   "name": "StartPB",
+   "type": "BOOL",
+   "io": "%IX0.0",
+   "comment": "DI1 local start push button",
+   "source": "project"
+  },
+  {
+   "name": "StopPB",
+   "type": "BOOL",
+   "io": "%IX0.1",
+   "comment": "DI2 local stop push button (NO)",
+   "source": "project"
+  },
+  {
+   "name": "BoardTemp",
+   "type": "REAL",
+   "io": "%ID4",
+   "comment": "board temperature",
+   "source": "project",
+   "table": "ir",
+   "reg": 0,
+   "writable": false,
+   "unit": "°C",
+   "decimals": 1,
+   "min": 0,
+   "max": 80
+  },
+  {
+   "name": "SupplyV",
+   "type": "REAL",
+   "io": "%ID8",
+   "comment": "supply voltage",
+   "source": "project",
+   "table": "ir",
+   "reg": 2,
+   "writable": false,
+   "unit": "V",
+   "decimals": 1,
+   "min": 0,
+   "max": 30
+  },
+  {
+   "name": "Pump",
+   "type": "BOOL",
+   "io": "%QX0.0",
+   "comment": "relay 1, transfer pump",
+   "source": "project",
+   "table": "coil",
+   "reg": 0,
+   "writable": false
+  },
+  {
+   "name": "FillValve",
+   "type": "BOOL",
+   "io": "%QX0.1",
+   "comment": "relay 2, inlet valve",
+   "source": "project",
+   "table": "coil",
+   "reg": 1,
+   "writable": false
+  },
+  {
+   "name": "DrainValve",
+   "type": "BOOL",
+   "io": "%QX0.2",
+   "comment": "relay 3, outlet valve",
+   "source": "project",
+   "table": "coil",
+   "reg": 2,
+   "writable": false
+  },
+  {
+   "name": "AlarmLamp",
+   "type": "BOOL",
+   "io": "%QX0.3",
+   "comment": "relay 4",
+   "source": "project"
+  },
+  {
+   "name": "LedRed",
+   "type": "BOOL",
+   "io": "%QX1.0",
+   "source": "project"
+  },
+  {
+   "name": "LedGreen",
+   "type": "BOOL",
+   "io": "%QX1.1",
+   "source": "project"
+  },
+  {
+   "name": "CmdStart",
+   "type": "BOOL",
+   "comment": "HMI start command, reset by the PLC",
+   "source": "project",
+   "table": "coil",
+   "reg": 10,
+   "writable": true
+  },
+  {
+   "name": "CmdStop",
+   "type": "BOOL",
+   "comment": "HMI stop command, reset by the PLC",
+   "source": "project",
+   "table": "coil",
+   "reg": 11,
+   "writable": true
+  },
+  {
+   "name": "CmdReset",
+   "type": "BOOL",
+   "comment": "HMI alarm reset, reset by the PLC",
+   "source": "project",
+   "table": "coil",
+   "reg": 12,
+   "writable": true
+  },
+  {
+   "name": "AutoMode",
+   "type": "BOOL",
+   "comment": "automatic filling cycles",
+   "source": "project",
+   "table": "coil",
+   "reg": 13,
+   "writable": true
+  },
+  {
+   "name": "ManFill",
+   "type": "BOOL",
+   "comment": "manual: open fill valve",
+   "source": "project",
+   "table": "coil",
+   "reg": 14,
+   "writable": true
+  },
+  {
+   "name": "ManDrain",
+   "type": "BOOL",
+   "comment": "manual: open drain valve",
+   "source": "project",
+   "table": "coil",
+   "reg": 15,
+   "writable": true
+  },
+  {
+   "name": "Running",
+   "type": "BOOL",
+   "comment": "unit running",
+   "source": "project",
+   "table": "di",
+   "reg": 0,
+   "writable": false
+  },
+  {
+   "name": "Alarm",
+   "type": "BOOL",
+   "comment": "common alarm (latched)",
+   "source": "project",
+   "table": "di",
+   "reg": 1,
+   "writable": false
+  },
+  {
+   "name": "LevelHigh",
+   "type": "BOOL",
+   "comment": "level above fill set point",
+   "source": "project",
+   "table": "di",
+   "reg": 2,
+   "writable": false
+  },
+  {
+   "name": "LevelLow",
+   "type": "BOOL",
+   "comment": "level below drain set point",
+   "source": "project",
+   "table": "di",
+   "reg": 3,
+   "writable": false
+  },
+  {
+   "name": "Overfill",
+   "type": "BOOL",
+   "comment": "level above 98 %",
+   "source": "project",
+   "table": "di",
+   "reg": 4,
+   "writable": false
+  },
+  {
+   "name": "TempHigh",
+   "type": "BOOL",
+   "comment": "board temperature above limit",
+   "source": "project",
+   "table": "di",
+   "reg": 5,
+   "writable": false
+  },
+  {
+   "name": "Level",
+   "type": "REAL",
+   "comment": "tank level % (simulated)",
+   "source": "project",
+   "table": "ir",
+   "reg": 4,
+   "writable": false,
+   "unit": "%",
+   "decimals": 1,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "name": "Flow",
+   "type": "REAL",
+   "comment": "net flow %/s",
+   "source": "project",
+   "table": "ir",
+   "reg": 6,
+   "writable": false,
+   "unit": "%/s",
+   "decimals": 1,
+   "min": -10,
+   "max": 10
+  },
+  {
+   "name": "Step",
+   "type": "INT",
+   "comment": "0 idle, 1 fill, 2 settle, 3 drain",
+   "source": "project",
+   "table": "ir",
+   "reg": 8,
+   "writable": false
+  },
+  {
+   "name": "Batches",
+   "type": "DINT",
+   "comment": "completed batches",
+   "source": "project",
+   "table": "hr",
+   "reg": 0,
+   "writable": true
+  },
+  {
+   "name": "FillSP",
+   "type": "REAL",
+   "comment": "fill set point %",
+   "source": "project",
+   "table": "hr",
+   "reg": 2,
+   "writable": true,
+   "unit": "%",
+   "decimals": 1,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "name": "DrainSP",
+   "type": "REAL",
+   "comment": "drain set point %",
+   "source": "project",
+   "table": "hr",
+   "reg": 4,
+   "writable": true,
+   "unit": "%",
+   "decimals": 1,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "name": "TempLimit",
+   "type": "REAL",
+   "comment": "temperature alarm limit °C",
+   "source": "project",
+   "table": "hr",
+   "reg": 6,
+   "writable": true,
+   "unit": "°C",
+   "decimals": 1,
+   "min": 20,
+   "max": 80
+  },
+  {
+   "name": "SettleTime",
+   "type": "TIME",
+   "comment": "settle time ms",
+   "source": "project",
+   "table": "hr",
+   "reg": 8,
+   "writable": true,
+   "unit": "ms",
+   "decimals": 0,
+   "min": 0,
+   "max": 60000
+  }
+ ],
+ "displays": [
+  {
+   "id": "d-overview",
+   "name": "Tank unit",
+   "w": 1280,
+   "h": 720,
+   "bg": "#d4d7db",
+   "elements": [
+    {
+     "id": "demo1",
+     "type": "text",
+     "x": 30,
+     "y": 20,
+     "w": 400,
+     "h": 34,
+     "p": {
+      "text": "TANK UNIT 100",
+      "size": 22,
+      "bold": true,
+      "color": "#1f2a36"
+     }
+    },
+    {
+     "id": "demo2",
+     "type": "text",
+     "x": 30,
+     "y": 52,
+     "w": 500,
+     "h": 22,
+     "p": {
+      "text": "Filling and transfer, StamPLC",
+      "size": 13,
+      "color": "#4b5561"
+     }
+    },
+    {
+     "id": "demo3",
+     "type": "pipe",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "p": {
+      "flowTag": "FillValve",
+      "color": "#5d6d7e",
+      "width": 10
+     },
+     "points": [
+      [
+       60,
+       220
+      ],
+      [
+       250,
+       220
+      ],
+      [
+       250,
+       220
+      ],
+      [
+       420,
+       220
+      ],
+      [
+       420,
+       260
+      ]
+     ]
+    },
+    {
+     "id": "demo4",
+     "type": "pipe",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "p": {
+      "flowTag": "DrainValve",
+      "color": "#5d6d7e",
+      "width": 10
+     },
+     "points": [
+      [
+       580,
+       585
+      ],
+      [
+       580,
+       640
+      ],
+      [
+       700,
+       640
+      ],
+      [
+       880,
+       640
+      ],
+      [
+       880,
+       560
+      ],
+      [
+       1180,
+       560
+      ]
+     ]
+    },
+    {
+     "id": "demo5",
+     "type": "valve",
+     "x": 220,
+     "y": 190,
+     "w": 60,
+     "h": 60,
+     "p": {
+      "label": "XV-101 Inlet",
+      "openTag": "FillValve",
+      "cmdTag": "ManFill"
+     }
+    },
+    {
+     "id": "demo6",
+     "type": "tank",
+     "x": 400,
+     "y": 250,
+     "w": 240,
+     "h": 340,
+     "p": {
+      "label": "T-100",
+      "levelTag": "Level",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "hiTag": "LevelHigh",
+      "loTag": "LevelLow",
+      "color": "#4f8fd6",
+      "showValue": true
+     }
+    },
+    {
+     "id": "demo7",
+     "type": "valve",
+     "x": 640,
+     "y": 610,
+     "w": 60,
+     "h": 60,
+     "p": {
+      "label": "XV-102 Outlet",
+      "openTag": "DrainValve",
+      "cmdTag": "ManDrain"
+     }
+    },
+    {
+     "id": "demo8",
+     "type": "agitator",
+     "x": 490,
+     "y": 170,
+     "w": 60,
+     "h": 200,
+     "p": {
+      "label": "A-100",
+      "runTag": "Running"
+     }
+    },
+    {
+     "id": "demo9",
+     "type": "instrument",
+     "x": 300,
+     "y": 330,
+     "w": 64,
+     "h": 64,
+     "p": {
+      "func": "LT",
+      "loop": "100",
+      "tag": "Level",
+      "unit": "%",
+      "decimals": 1,
+      "hi": 95
+     }
+    },
+    {
+     "id": "demo10",
+     "type": "instrument",
+     "x": 300,
+     "y": 440,
+     "w": 64,
+     "h": 64,
+     "p": {
+      "func": "TI",
+      "loop": "100",
+      "tag": "BoardTemp",
+      "unit": "°C",
+      "decimals": 1
+     }
+    },
+    {
+     "id": "demo11",
+     "type": "pump",
+     "x": 840,
+     "y": 600,
+     "w": 80,
+     "h": 80,
+     "p": {
+      "label": "P-101",
+      "runTag": "Pump",
+      "faultTag": "Alarm",
+      "startTag": "CmdStart",
+      "stopTag": "CmdStop"
+     }
+    },
+    {
+     "id": "demo12",
+     "type": "text",
+     "x": 40,
+     "y": 180,
+     "w": 160,
+     "h": 20,
+     "p": {
+      "text": "from supply",
+      "size": 12,
+      "color": "#4b5561"
+     }
+    },
+    {
+     "id": "demo13",
+     "type": "text",
+     "x": 1080,
+     "y": 530,
+     "w": 160,
+     "h": 20,
+     "p": {
+      "text": "to process",
+      "size": 12,
+      "color": "#4b5561"
+     }
+    },
+    {
+     "id": "demo14",
+     "type": "value",
+     "x": 660,
+     "y": 300,
+     "w": 150,
+     "h": 44,
+     "p": {
+      "tag": "Level",
+      "label": "LI-100 Level",
+      "decimals": 1,
+      "unit": "%"
+     }
+    },
+    {
+     "id": "demo15",
+     "type": "value",
+     "x": 660,
+     "y": 360,
+     "w": 150,
+     "h": 44,
+     "p": {
+      "tag": "Flow",
+      "label": "FI-100 Net flow",
+      "decimals": 1,
+      "unit": "%/s"
+     }
+    },
+    {
+     "id": "demo16",
+     "type": "bar",
+     "x": 830,
+     "y": 290,
+     "w": 34,
+     "h": 230,
+     "p": {
+      "tag": "Level",
+      "min": 0,
+      "max": 100,
+      "color": "#4f8fd6",
+      "vertical": true,
+      "spTag": "FillSP"
+     }
+    },
+    {
+     "id": "demo17",
+     "type": "lamp",
+     "x": 660,
+     "y": 430,
+     "w": 150,
+     "h": 30,
+     "p": {
+      "tag": "LevelHigh",
+      "label": "LSH High level",
+      "onColor": "#f9c80e"
+     }
+    },
+    {
+     "id": "demo18",
+     "type": "lamp",
+     "x": 660,
+     "y": 470,
+     "w": 150,
+     "h": 30,
+     "p": {
+      "tag": "LevelLow",
+      "label": "LSL Low level",
+      "onColor": "#f9c80e"
+     }
+    },
+    {
+     "id": "demo19",
+     "type": "lamp",
+     "x": 660,
+     "y": 510,
+     "w": 150,
+     "h": 30,
+     "p": {
+      "tag": "Overfill",
+      "label": "LSHH Overfill",
+      "onColor": "#d32f2f",
+      "blink": true
+     }
+    },
+    {
+     "id": "demo20",
+     "type": "panel",
+     "x": 920,
+     "y": 90,
+     "w": 330,
+     "h": 380,
+     "p": {
+      "title": "UNIT CONTROL"
+     }
+    },
+    {
+     "id": "demo21",
+     "type": "lamp",
+     "x": 940,
+     "y": 130,
+     "w": 140,
+     "h": 30,
+     "p": {
+      "tag": "Running",
+      "label": "Running",
+      "onColor": "#2e9e44"
+     }
+    },
+    {
+     "id": "demo22",
+     "type": "lamp",
+     "x": 1090,
+     "y": 130,
+     "w": 140,
+     "h": 30,
+     "p": {
+      "tag": "Alarm",
+      "label": "Alarm",
+      "onColor": "#d32f2f",
+      "blink": true
+     }
+    },
+    {
+     "id": "demo23",
+     "type": "button",
+     "x": 940,
+     "y": 175,
+     "w": 140,
+     "h": 44,
+     "p": {
+      "label": "START",
+      "tag": "CmdStart",
+      "action": "set",
+      "color": "#2e9e44",
+      "confirm": true
+     }
+    },
+    {
+     "id": "demo24",
+     "type": "button",
+     "x": 1090,
+     "y": 175,
+     "w": 140,
+     "h": 44,
+     "p": {
+      "label": "STOP",
+      "tag": "CmdStop",
+      "action": "set",
+      "color": "#c62828"
+     }
+    },
+    {
+     "id": "demo25",
+     "type": "button",
+     "x": 940,
+     "y": 230,
+     "w": 290,
+     "h": 36,
+     "p": {
+      "label": "Reset alarm",
+      "tag": "CmdReset",
+      "action": "set",
+      "color": "#5d6d7e"
+     }
+    },
+    {
+     "id": "demo26",
+     "type": "switch",
+     "x": 940,
+     "y": 280,
+     "w": 290,
+     "h": 36,
+     "p": {
+      "tag": "AutoMode",
+      "label": "Mode",
+      "onText": "AUTO",
+      "offText": "MANUAL"
+     }
+    },
+    {
+     "id": "demo27",
+     "type": "setpoint",
+     "x": 940,
+     "y": 330,
+     "w": 140,
+     "h": 50,
+     "p": {
+      "tag": "FillSP",
+      "label": "Fill SP",
+      "unit": "%",
+      "decimals": 1
+     }
+    },
+    {
+     "id": "demo28",
+     "type": "setpoint",
+     "x": 1090,
+     "y": 330,
+     "w": 140,
+     "h": 50,
+     "p": {
+      "tag": "DrainSP",
+      "label": "Drain SP",
+      "unit": "%",
+      "decimals": 1
+     }
+    },
+    {
+     "id": "demo29",
+     "type": "value",
+     "x": 940,
+     "y": 400,
+     "w": 140,
+     "h": 44,
+     "p": {
+      "tag": "Batches",
+      "label": "Batches",
+      "decimals": 0
+     }
+    },
+    {
+     "id": "demo30",
+     "type": "multistate",
+     "x": 1090,
+     "y": 405,
+     "w": 140,
+     "h": 34,
+     "p": {
+      "tag": "Step",
+      "label": "Step",
+      "states": "0=Idle:#c6cace;1=Filling:#4f8fd6;2=Settling:#f9c80e;3=Draining:#2e9e44"
+     }
+    },
+    {
+     "id": "demo31",
+     "type": "trend",
+     "x": 30,
+     "y": 600,
+     "w": 340,
+     "h": 110,
+     "p": {
+      "tag1": "Level",
+      "tag2": "FillSP",
+      "tag3": "",
+      "tag4": "",
+      "span": 120,
+      "min": 0,
+      "max": 100,
+      "title": "Level"
+     }
+    },
+    {
+     "id": "demo32",
+     "type": "navbutton",
+     "x": 30,
+     "y": 90,
+     "w": 160,
+     "h": 36,
+     "p": {
+      "label": "Utilities ▸",
+      "target": "d-utilities"
+     }
+    },
+    {
+     "id": "demo33",
+     "type": "navbutton",
+     "x": 200,
+     "y": 90,
+     "w": 160,
+     "h": 36,
+     "p": {
+      "label": "Trends ▸",
+      "target": "d-trends"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d-utilities",
+   "name": "Utilities",
+   "w": 1280,
+   "h": 720,
+   "bg": "#d4d7db",
+   "elements": [
+    {
+     "id": "demo34",
+     "type": "text",
+     "x": 30,
+     "y": 20,
+     "w": 400,
+     "h": 34,
+     "p": {
+      "text": "CONTROLLER AND UTILITIES",
+      "size": 22,
+      "bold": true,
+      "color": "#1f2a36"
+     }
+    },
+    {
+     "id": "demo35",
+     "type": "navbutton",
+     "x": 30,
+     "y": 70,
+     "w": 160,
+     "h": 36,
+     "p": {
+      "label": "◂ Tank unit",
+      "target": "d-overview"
+     }
+    },
+    {
+     "id": "demo36",
+     "type": "panel",
+     "x": 30,
+     "y": 130,
+     "w": 380,
+     "h": 300,
+     "p": {
+      "title": "STAMPLC BOARD"
+     }
+    },
+    {
+     "id": "demo37",
+     "type": "gauge",
+     "x": 60,
+     "y": 170,
+     "w": 150,
+     "h": 150,
+     "p": {
+      "tag": "BoardTemp",
+      "min": 0,
+      "max": 80,
+      "unit": "°C",
+      "label": "Board temp",
+      "hi": 45
+     }
+    },
+    {
+     "id": "demo38",
+     "type": "gauge",
+     "x": 230,
+     "y": 170,
+     "w": 150,
+     "h": 150,
+     "p": {
+      "tag": "SupplyV",
+      "min": 0,
+      "max": 30,
+      "unit": "V",
+      "label": "Supply",
+      "lo": 10
+     }
+    },
+    {
+     "id": "demo39",
+     "type": "setpoint",
+     "x": 60,
+     "y": 350,
+     "w": 150,
+     "h": 50,
+     "p": {
+      "tag": "TempLimit",
+      "label": "Temp limit",
+      "unit": "°C",
+      "decimals": 1
+     }
+    },
+    {
+     "id": "demo40",
+     "type": "lamp",
+     "x": 230,
+     "y": 360,
+     "w": 150,
+     "h": 30,
+     "p": {
+      "tag": "TempHigh",
+      "label": "Temp high",
+      "onColor": "#d32f2f"
+     }
+    },
+    {
+     "id": "demo41",
+     "type": "panel",
+     "x": 440,
+     "y": 130,
+     "w": 380,
+     "h": 300,
+     "p": {
+      "title": "SEQUENCE"
+     }
+    },
+    {
+     "id": "demo42",
+     "type": "setpoint",
+     "x": 470,
+     "y": 170,
+     "w": 150,
+     "h": 50,
+     "p": {
+      "tag": "SettleTime",
+      "label": "Settle time",
+      "unit": "ms",
+      "decimals": 0
+     }
+    },
+    {
+     "id": "demo43",
+     "type": "setpoint",
+     "x": 640,
+     "y": 170,
+     "w": 150,
+     "h": 50,
+     "p": {
+      "tag": "Batches",
+      "label": "Batch counter",
+      "decimals": 0
+     }
+    },
+    {
+     "id": "demo44",
+     "type": "switch",
+     "x": 470,
+     "y": 240,
+     "w": 320,
+     "h": 36,
+     "p": {
+      "tag": "ManFill",
+      "label": "Manual fill",
+      "onText": "OPEN",
+      "offText": "CLOSED"
+     }
+    },
+    {
+     "id": "demo45",
+     "type": "switch",
+     "x": 470,
+     "y": 290,
+     "w": 320,
+     "h": 36,
+     "p": {
+      "tag": "ManDrain",
+      "label": "Manual drain",
+      "onText": "OPEN",
+      "offText": "CLOSED"
+     }
+    },
+    {
+     "id": "demo46",
+     "type": "text",
+     "x": 470,
+     "y": 340,
+     "w": 330,
+     "h": 60,
+     "p": {
+      "text": "Manual valves act only in MANUAL mode while the unit is running.",
+      "size": 12,
+      "color": "#4b5561"
+     }
+    },
+    {
+     "id": "demo47",
+     "type": "alarmlist",
+     "x": 30,
+     "y": 460,
+     "w": 1220,
+     "h": 230,
+     "p": {
+      "rows": 7
+     }
+    }
+   ]
+  },
+  {
+   "id": "d-trends",
+   "name": "Trends",
+   "w": 1280,
+   "h": 720,
+   "bg": "#d4d7db",
+   "elements": [
+    {
+     "id": "demo48",
+     "type": "text",
+     "x": 30,
+     "y": 20,
+     "w": 400,
+     "h": 34,
+     "p": {
+      "text": "TRENDS",
+      "size": 22,
+      "bold": true,
+      "color": "#1f2a36"
+     }
+    },
+    {
+     "id": "demo49",
+     "type": "navbutton",
+     "x": 30,
+     "y": 70,
+     "w": 160,
+     "h": 36,
+     "p": {
+      "label": "◂ Tank unit",
+      "target": "d-overview"
+     }
+    },
+    {
+     "id": "demo50",
+     "type": "trend",
+     "x": 30,
+     "y": 120,
+     "w": 1220,
+     "h": 280,
+     "p": {
+      "tag1": "Level",
+      "tag2": "FillSP",
+      "tag3": "DrainSP",
+      "tag4": "",
+      "span": 300,
+      "min": 0,
+      "max": 100,
+      "title": "Tank level"
+     }
+    },
+    {
+     "id": "demo51",
+     "type": "trend",
+     "x": 30,
+     "y": 420,
+     "w": 600,
+     "h": 270,
+     "p": {
+      "tag1": "Flow",
+      "tag2": "",
+      "tag3": "",
+      "tag4": "",
+      "span": 300,
+      "title": "Net flow"
+     }
+    },
+    {
+     "id": "demo52",
+     "type": "trend",
+     "x": 650,
+     "y": 420,
+     "w": 600,
+     "h": 270,
+     "p": {
+      "tag1": "BoardTemp",
+      "tag2": "SupplyV",
+      "tag3": "",
+      "tag4": "",
+      "span": 600,
+      "title": "Board"
+     }
+    }
+   ]
+  }
+ ],
+ "alarms": [
+  {
+   "id": "a1",
+   "tag": "Overfill",
+   "cond": "true",
+   "priority": 1,
+   "text": "T-100 overfill (level above 98 %)",
+   "area": "Tank unit"
+  },
+  {
+   "id": "a2",
+   "tag": "TempHigh",
+   "cond": "true",
+   "priority": 2,
+   "text": "StamPLC board temperature high",
+   "area": "Utilities"
+  },
+  {
+   "id": "a3",
+   "tag": "SupplyV",
+   "cond": "lt",
+   "limit": 18,
+   "priority": 2,
+   "text": "Supply voltage low (below 18 V)",
+   "area": "Utilities",
+   "delayMs": 2000
+  },
+  {
+   "id": "a4",
+   "tag": "Alarm",
+   "cond": "true",
+   "priority": 3,
+   "text": "Unit tripped, reset required",
+   "area": "Tank unit"
+  },
+  {
+   "id": "a5",
+   "tag": "Level",
+   "cond": "gt",
+   "limit": 90,
+   "priority": 4,
+   "text": "T-100 level above 90 %",
+   "area": "Tank unit"
+  }
+ ],
+ "startDisplay": "d-overview"
+}

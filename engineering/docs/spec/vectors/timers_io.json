@@ -1,0 +1,514 @@
+{
+ "name": "timers_io",
+ "source": "VAR_GLOBAL di1 AT %IX0.0 : BOOL; q1 AT %QX0.0 : BOOL; q2 AT %QX0.1 : BOOL; q3 AT %QX0.2 : BOOL; END_VAR\nPROGRAM Main VAR t1 : TON; t2 : TOF; t3 : TP; e : R_TRIG; f : F_TRIG; n : INT; END_VAR\nt1(IN := di1, PT := T#50ms); t2(IN := di1, PT := T#50ms); t3(IN := di1, PT := T#30ms); e(CLK := di1); f(CLK := di1);\nIF e.Q OR f.Q THEN n := n + 1; END_IF; q1 := t1.Q; q2 := t2.Q; q3 := t3.Q; END_PROGRAM",
+ "stepMs": 10,
+ "timeStartUs": 0,
+ "rules": "Cold start at t=0. Before each cycle set the listed input bytes, then run every due task in priority order (inputs are NOT re-read from hardware). ramCrc32 is CRC-32 over the whole RAM (data_base + data_size bytes) after the cycle.",
+ "finalState": "RUNNING",
+ "fault": null,
+ "finalVars": {
+  "DI1": "false",
+  "Q1": "false",
+  "Q2": "false",
+  "Q3": "false",
+  "MAIN.T1.IN": "false",
+  "MAIN.T1.PT": "50",
+  "MAIN.T1.Q": "false",
+  "MAIN.T1.ET": "0",
+  "MAIN.T2.IN": "false",
+  "MAIN.T2.PT": "50",
+  "MAIN.T2.Q": "false",
+  "MAIN.T2.ET": "50",
+  "MAIN.T3.IN": "false",
+  "MAIN.T3.PT": "30",
+  "MAIN.T3.Q": "false",
+  "MAIN.T3.ET": "0",
+  "MAIN.E.CLK": "false",
+  "MAIN.E.Q": "false",
+  "MAIN.F.CLK": "false",
+  "MAIN.F.Q": "false",
+  "MAIN.N": "2"
+ },
+ "steps": [
+  {
+   "cycle": 0,
+   "timeUs": 0,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "6a96b7c5",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 1,
+   "timeUs": 10000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "6a96b7c5",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 2,
+   "timeUs": 20000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "6a96b7c5",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 3,
+   "timeUs": 30000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "13459c82",
+   "outputs": "0600000000000000"
+  },
+  {
+   "cycle": 4,
+   "timeUs": 40000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "85515e77",
+   "outputs": "0600000000000000"
+  },
+  {
+   "cycle": 5,
+   "timeUs": 50000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "92f82614",
+   "outputs": "0600000000000000"
+  },
+  {
+   "cycle": 6,
+   "timeUs": 60000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "de333b9d",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 7,
+   "timeUs": 70000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "8ab6e152",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 8,
+   "timeUs": 80000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 9,
+   "timeUs": 90000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 10,
+   "timeUs": 100000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 11,
+   "timeUs": 110000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 12,
+   "timeUs": 120000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 13,
+   "timeUs": 130000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 14,
+   "timeUs": 140000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 15,
+   "timeUs": 150000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 16,
+   "timeUs": 160000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 17,
+   "timeUs": 170000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 18,
+   "timeUs": 180000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 19,
+   "timeUs": 190000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 20,
+   "timeUs": 200000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 21,
+   "timeUs": 210000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 22,
+   "timeUs": 220000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 23,
+   "timeUs": 230000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 24,
+   "timeUs": 240000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 25,
+   "timeUs": 250000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 26,
+   "timeUs": 260000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 27,
+   "timeUs": 270000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 28,
+   "timeUs": 280000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 29,
+   "timeUs": 290000,
+   "inputs": {
+    "0": 1
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "74370b85",
+   "outputs": "0300000000000000"
+  },
+  {
+   "cycle": 30,
+   "timeUs": 300000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "49e63e0e",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 31,
+   "timeUs": 310000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "9eda1dad",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 32,
+   "timeUs": 320000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "2d921570",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 33,
+   "timeUs": 330000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "4355ed3b",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 34,
+   "timeUs": 340000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "9073028b",
+   "outputs": "0200000000000000"
+  },
+  {
+   "cycle": 35,
+   "timeUs": 350000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a2539f82",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 36,
+   "timeUs": 360000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a2539f82",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 37,
+   "timeUs": 370000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a2539f82",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 38,
+   "timeUs": 380000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a2539f82",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 39,
+   "timeUs": 390000,
+   "inputs": {
+    "0": 0
+   },
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a2539f82",
+   "outputs": "0000000000000000"
+  }
+ ]
+}

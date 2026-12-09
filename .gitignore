@@ -1,0 +1,31 @@
+# Node / Electron (engineering, operator)
+node_modules/
+dist/
+release/
+out/
+*.tsbuildinfo
+npm-debug.log*
+# PlatformIO firmware (runtime)
+.pio/
+.pioenvs/
+.piolibdeps/
+# firmware images go to GitHub releases, not the source tree
+*.bin
+*.elf
+*.map
+# host test and simulator builds
+runtime/test/host/test_runner
+runtime/test/host/conformance_runner
+runtime/test/host/vectors_txt/
+runtime/test/sim/stamplc_sim
+runtime/test/sim/simstate/*
+!runtime/test/sim/simstate/.gitkeep
+# misc
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*

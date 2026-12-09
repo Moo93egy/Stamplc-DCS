@@ -1,0 +1,1 @@
+{ "name": "ArduinoJson", "version": "7.2.1", "description": "Vendored single-header ArduinoJson (MIT), https://arduinojson.org", "build": { "includeDir": "src", "srcDir": "src" } }

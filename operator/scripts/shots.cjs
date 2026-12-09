@@ -1,0 +1,55 @@
+// Screenshot driver: electron scripts/shots.cjs <outdir>
+const { app, BrowserWindow } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const out = process.argv[process.argv.length - 1];
+app.commandLine.appendSwitch('no-sandbox');
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ width: 1560, height: 940, show: true, webPreferences: { backgroundThrottling: false, preload: path.join(__dirname, '..', 'electron', 'preload.cjs'), contextIsolation: true } });
+  win.webContents.on('console-message', (_e, level, msg) => { if (level >= 2) console.log('console:', msg); });
+  await win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const js = (code) => win.webContents.executeJavaScript(code);
+  const click = (text, sel = 'button, .nav-item') => js(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)})); if (el) { el.click(); return true; } return false; })()`);
+  const shot = async (name) => { await sleep(700); const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(out, name + '.png'), img.toPNG()); console.log('shot', name); };
+  const clickSvg = (sel, i = 0) => js(`(() => { const els = [...document.querySelectorAll(${JSON.stringify(sel)})]; const el = els[${i}]; if (!el) return false; el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; })()`);
+  await js(`localStorage.clear()`); await win.reload(); await sleep(1500);
+  // edit mode with a selected element
+  await js(`(() => { const g = [...document.querySelectorAll('svg.canvas .el')][5]; g.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 0, clientY: 0 })); window.dispatchEvent(new MouseEvent('mouseup')); })()`);
+  await shot('01-editor');
+  await click('Tags', '.side-tabs button');
+  await click('PLC and project');
+  await shot('02-settings');
+  await click('Tags', '.nav-item');
+  await shot('03-tags');
+  await click('Alarms', '.nav-item');
+  await shot('04-alarm-config');
+  await click('Symbols', '.side-tabs button');
+  await click('Tank unit', '.nav-item');
+  await click('Runtime', '.mode-switch button');
+  await sleep(1500);
+  await js(`(() => { const t = [...document.querySelectorAll('.run-click')].find(g => g.textContent.trim() === 'START'); t && t.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()`);
+  await sleep(300);
+  await click('OK', '.modal button');
+  await sleep(5000);
+  await shot('05-runtime-filling');
+  await js(`(() => { const t = [...document.querySelectorAll('.run-click')].find(g => g.textContent.includes('XV-101')); t && t.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()`);
+  await shot('06-valve-faceplate');
+  await js(`(() => { const t = [...document.querySelectorAll('.run-click')].find(g => g.textContent.includes('Fill SP')); t && t.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()`);
+  await shot('07-setpoint-faceplate');
+  await js(`document.querySelector('.fp-head button')?.click()`);
+  // make an alarm: temp high in the simulator
+  await js(`(() => { const r = document.querySelectorAll('.sim-panel input[type=range]')[0]; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, '60'); r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await sleep(9000);
+  await shot('08-runtime-alarm');
+  await click('Utilities', '.run-nav button');
+  await shot('09-utilities');
+  await click('Alarms', '.run-nav button');
+  await shot('10-alarm-list');
+  await click('Events', '.run-nav button');
+  await shot('11-events');
+  await click('Trends', '.run-nav button');
+  await sleep(500);
+  await shot('12-trends');
+  app.quit();
+});

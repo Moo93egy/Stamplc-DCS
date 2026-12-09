@@ -1,0 +1,6 @@
+{
+  "name": "plcvm",
+  "version": "0.1.0",
+  "description": "Portable IEC 61131-3 runtime core for StamPLC: process image, forcing, task scheduler, retain, runtime state machine, bytecode VM",
+  "build": { "includeDir": "include", "srcDir": "src" }
+}

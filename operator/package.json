@@ -1,0 +1,66 @@
+{
+  "name": "stamplc-hmi",
+  "version": "0.5.1",
+  "description": "Operator HMI for the M5Stack StamPLC: process graphics editor and runtime over Modbus TCP",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "dist:win": "vite build && electron-builder --win zip --x64",
+    "dist:linux": "vite build && electron-builder --linux AppImage --x64"
+  },
+  "author": "MOO",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "productName": "StamPLC Operator",
+  "build": {
+    "appId": "dev.stamplc.operator",
+    "productName": "StamPLC Operator",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "fileAssociations": [
+      {
+        "ext": "splchmi",
+        "name": "StamPLC HMI project"
+      }
+    ],
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development"
+    },
+    "publish": null
+  },
+  "dependencies": {
+    "node-opcua": "^2.191.0"
+  }
+}

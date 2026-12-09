@@ -1,0 +1,276 @@
+{
+ "format": "splc-project",
+ "version": 1,
+ "id": "0c9e2f6a-6a1e-4f0e-9d7b-2e3a4b5c6d70",
+ "name": "Heater unit with remote I/O",
+ "description": "Heater unit (process objects) extended with Modbus remote I/O (Pt100 inputs, digital inputs, 4-20 mA output) and a peer link to the tank unit PLC.",
+ "device": {
+  "model": "StamPLC"
+ },
+ "types": "",
+ "globals": "",
+ "tags": [
+  {
+   "name": "StopPB",
+   "type": "BOOL",
+   "io": "%IX0.0",
+   "comment": "DI1 local emergency stop (NO), trips IS101"
+  },
+  {
+   "name": "PumpRelay",
+   "type": "BOOL",
+   "io": "%QX0.0",
+   "comment": "relay 1: P101"
+  },
+  {
+   "name": "ValveRelay",
+   "type": "BOOL",
+   "io": "%QX0.1",
+   "comment": "relay 2: XV101"
+  },
+  {
+   "name": "HeaterRelay",
+   "type": "BOOL",
+   "io": "%QX0.2",
+   "comment": "relay 3: heater on (output > 5 %)"
+  },
+  {
+   "name": "TripLamp",
+   "type": "BOOL",
+   "io": "%QX0.3",
+   "comment": "relay 4: interlock tripped or no operator station"
+  },
+  {
+   "name": "LevelSwitchHigh",
+   "type": "BOOL",
+   "comment": "LSH-101 buffer tank high level switch (RIO2 ch 1)"
+  },
+  {
+   "name": "HeaterPower",
+   "type": "REAL",
+   "comment": "heater power 0..100 % to the thyristor controller (RIO3 ch 1, 4-20 mA)"
+  },
+  {
+   "name": "TankBatches",
+   "type": "DINT",
+   "comment": "batch counter of the tank unit (peer TANK)"
+  },
+  {
+   "name": "TankBoardTemp",
+   "type": "REAL",
+   "comment": "board temperature of the tank unit PLC (peer TANK)"
+  }
+ ],
+ "objects": [
+  {
+   "name": "TT101",
+   "type": "DCS_AI",
+   "area": "Heater",
+   "unit": "°C",
+   "comment": "Heater outlet temperature",
+   "hr": 1000
+  },
+  {
+   "name": "TIC101",
+   "type": "DCS_PID",
+   "area": "Heater",
+   "unit": "°C",
+   "comment": "Outlet temperature control",
+   "hr": 1050
+  },
+  {
+   "name": "LT101",
+   "type": "DCS_AI",
+   "area": "Heater",
+   "unit": "%",
+   "comment": "Buffer tank level",
+   "hr": 1100
+  },
+  {
+   "name": "P101",
+   "type": "DCS_MOTOR",
+   "area": "Heater",
+   "comment": "Circulation pump",
+   "hr": 1150
+  },
+  {
+   "name": "XV101",
+   "type": "DCS_VALVE",
+   "area": "Heater",
+   "comment": "Tank inlet valve",
+   "hr": 1200
+  },
+  {
+   "name": "IS101",
+   "type": "DCS_ILOCK",
+   "area": "Heater",
+   "comment": "Heater protection",
+   "hr": 1250
+  },
+  {
+   "name": "FQ101",
+   "type": "DCS_TOTAL",
+   "area": "Heater",
+   "unit": "m³",
+   "comment": "Circulated volume",
+   "hr": 1300
+  },
+  {
+   "name": "WD1",
+   "type": "DCS_COMMWD",
+   "area": "System",
+   "comment": "Operator station watchdog",
+   "hr": 1350
+  },
+  {
+   "name": "TT102",
+   "type": "DCS_AI",
+   "area": "Heater",
+   "unit": "°C",
+   "comment": "Heater return temperature (RIO1 channel 1)",
+   "hr": 1400
+  }
+ ],
+ "pous": [
+  {
+   "id": "pou-heater",
+   "name": "Heater",
+   "kind": "PROGRAM",
+   "lang": "ST",
+   "vars": "VAR\n  init : BOOL;\n  temp : REAL := 20.0;\n  level : REAL := 50.0;\n  heat : REAL;\n  flow : REAL;\n  fillReq : BOOL;\nEND_VAR",
+   "st": "(* engineering defaults on the first cycle; the operator tool tunes them later *)\nIF NOT init THEN\n  init := TRUE;\n  TT101.RAW_HI := 150.0; TT101.EU_HI := 150.0; TT101.FILT_S := 1.0;\n  TT101.LIM_HH := 95.0; TT101.LIM_H := 80.0; TT101.EN_HH := TRUE; TT101.EN_H := TRUE; TT101.HYST := 1.0;\n  LT101.LIM_H := 92.0; LT101.LIM_L := 20.0; LT101.LIM_LL := 8.0;\n  LT101.EN_H := TRUE; LT101.EN_L := TRUE; LT101.EN_LL := TRUE;\n  TIC101.SP := 60.0; TIC101.SP_HI := 120.0; TIC101.KP := 2.0; TIC101.TI := 20.0;\n  TIC101.DEV_LIM := 15.0; TIC101.EN_DEV := TRUE;\n  FQ101.LOW_CUT := 0.5;\n  WD1.TMO := T#10s;\nEND_IF;\n\n(* measurements *)\nTT101(RAW := temp);\nLT101(RAW := level);\n\n(* protection: C1 temperature high high, C2 tank level low low, C3 local stop *)\nIS101(C1 := TT101.HH, C2 := LT101.LL, C3 := StopPB);\n\n(* inlet valve keeps the tank between 40 and 80 % *)\nIF LT101.PV > 80.0 THEN fillReq := FALSE; ELSIF LT101.PV < 40.0 THEN fillReq := TRUE; END_IF;\nXV101(AUTO_OPEN := fillReq, ILK := IS101.TRIP, ZSO := XV101.OUT, ZSC := NOT XV101.OUT);\n\n(* pump circulates while the tank is not low *)\nP101(AUTO_RUN := LT101.PV > 25.0, ILK := IS101.TRIP);\n\n(* temperature loop, output tracks 0 while the pump is off *)\nTIC101(PV := TT101.PV, PV_BAD := TT101.BAD, TRACK := NOT P101.RUN, TRACK_VAL := 0.0);\n\nFQ101(FLOW := flow);\nWD1();\n\n(* simulated process, 100 ms *)\nIF P101.RUN THEN flow := 12.0; heat := TIC101.OUT; ELSE flow := 0.0; heat := 0.0; END_IF;\ntemp := temp + heat * 0.01 - (temp - 20.0) * 0.004;\nIF XV101.OPENED THEN level := level + 0.15; END_IF;\nIF P101.RUN THEN level := level - 0.10; END_IF;\nlevel := LIMIT(0.0, level, 100.0);\n\nPumpRelay := P101.OUT;\nValveRelay := XV101.OUT;\nHeaterRelay := heat > 5.0;\nTripLamp := IS101.TRIP OR WD1.FAIL;\n\n(* v0.4: remote I/O *)\nTT102(LIM_H := 90.0, EN_H := TRUE);\nHeaterPower := TIC101.OUT;\nIF LevelSwitchHigh THEN fillReq := FALSE; END_IF;"
+  }
+ ],
+ "tasks": [
+  {
+   "name": "Main",
+   "intervalMs": 100,
+   "priority": 0,
+   "programs": [
+    "Heater"
+   ]
+  }
+ ],
+ "comms": {
+  "net": {
+   "dhcp": true,
+   "ip": "192.168.1.50",
+   "mask": "255.255.255.0",
+   "gw": "192.168.1.1",
+   "hostname": ""
+  },
+  "rs485": {
+   "mode": "modbus_rtu_master",
+   "baud": 9600,
+   "parity": "N",
+   "stop": 1,
+   "unitId": 1,
+   "timeoutMs": 200
+  },
+  "modbusTcp": {
+   "server": true,
+   "port": 502,
+   "unitId": 1
+  },
+  "poll": [],
+  "can": {
+   "enabled": false,
+   "bitrate": 250000,
+   "rx": [],
+   "tx": []
+  }
+ },
+ "remoteIo": [
+  {
+   "name": "RIO1",
+   "type": "RTD4",
+   "via": "rs485",
+   "unit": 2,
+   "periodMs": 500,
+   "channels": [
+    {
+     "obj": "TT102",
+     "comment": "TE-102 return line"
+    },
+    {
+     "comment": "spare"
+    }
+   ],
+   "comment": "Pt100 module in the heater panel"
+  },
+  {
+   "name": "RIO2",
+   "type": "DI8",
+   "via": "tcp",
+   "host": "192.168.1.60",
+   "unit": 1,
+   "periodMs": 100,
+   "channels": [
+    {
+     "tag": "LevelSwitchHigh",
+     "comment": "LSH-101"
+    }
+   ],
+   "comment": "Field box at the buffer tank"
+  },
+  {
+   "name": "RIO3",
+   "type": "AO2-420",
+   "via": "rs485",
+   "unit": 3,
+   "periodMs": 200,
+   "channels": [
+    {
+     "tag": "HeaterPower",
+     "euLo": 0,
+     "euHi": 100,
+     "comment": "thyristor controller set point"
+    }
+   ],
+   "comment": "Analog output module"
+  }
+ ],
+ "peers": [
+  {
+   "name": "TANK",
+   "host": "192.168.4.2",
+   "periodMs": 1000,
+   "project": "Demo: tank filling",
+   "items": [
+    {
+     "dir": "read",
+     "local": "TankBatches",
+     "table": "hr",
+     "reg": 0,
+     "remote": "Batches"
+    },
+    {
+     "dir": "read",
+     "local": "TankBoardTemp",
+     "table": "ir",
+     "reg": 0,
+     "remote": "BoardTemp"
+    }
+   ]
+  }
+ ],
+ "loopChecks": {
+  "StamPLC:%IX0.0": {
+   "by": "engineer",
+   "at": "2026-12-07T09:10:00Z",
+   "result": "ok",
+   "note": "E-stop wired NO, tested"
+  },
+  "StamPLC:%QX0.0": {
+   "by": "engineer",
+   "at": "2026-12-07T09:14:00Z",
+   "result": "ok"
+  },
+  "RIO1:1": {
+   "by": "engineer",
+   "at": "2026-12-07T09:30:00Z",
+   "result": "fail",
+   "note": "reads 850 °C: sensor open circuit, check terminal 3"
+  }
+ }
+}

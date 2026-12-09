@@ -1,0 +1,54 @@
+{
+ "name": "strings",
+ "source": "FUNCTION Tag : STRING VAR_INPUT name : STRING; n : INT; END_VAR Tag := CONCAT(name, '-', INT_TO_STRING(n)); END_FUNCTION\nPROGRAM Main VAR a : STRING := 'Hello'; b : STRING[6]; c : STRING; n, p : INT; eq : BOOL; r : REAL; l : LREAL := 2.0; i : DINT; k : INT; t : STRING[12]; END_VAR\nk := k + 1; b := CONCAT(a, INT_TO_STRING(k), ' world'); c := CONCAT(LEFT(a, 2), RIGHT(a, 2), MID(a, 2, 2), INSERT(a, 'xy', 1), DELETE(a, 1, 5), REPLACE(a, 'abc', 2, 2));\nn := LEN(c); p := FIND(c, 'lo'); eq := b < a; t := Tag(a, k);\nc := CONCAT(REAL_TO_STRING(r), ';', LREAL_TO_STRING(SQRT(l)), ';', LREAL_TO_STRING(1.0E300 * 10.0), ';', REAL_TO_STRING(0.000012345));\nr := STRING_TO_REAL('  -3.25e2x') + INT_TO_REAL(k); i := STRING_TO_DINT(' -00123z'); END_PROGRAM",
+ "stepMs": 10,
+ "timeStartUs": 0,
+ "rules": "Cold start at t=0. Before each cycle set the listed input bytes, then run every due task in priority order (inputs are NOT re-read from hardware). ramCrc32 is CRC-32 over the whole RAM (data_base + data_size bytes) after the cycle.",
+ "finalState": "RUNNING",
+ "fault": null,
+ "finalVars": {
+  "MAIN.A": "Hello",
+  "MAIN.B": "Hello3",
+  "MAIN.C": "-323;1.4142135623731;1e+301;1.2345e-05",
+  "MAIN.N": "23",
+  "MAIN.P": "3",
+  "MAIN.EQ": "false",
+  "MAIN.R": "-322",
+  "MAIN.L": "2",
+  "MAIN.I": "-123",
+  "MAIN.K": "3",
+  "MAIN.T": "Hello-3"
+ },
+ "steps": [
+  {
+   "cycle": 0,
+   "timeUs": 0,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "ce186d2b",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 1,
+   "timeUs": 10000,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "e2acea1b",
+   "outputs": "0000000000000000"
+  },
+  {
+   "cycle": 2,
+   "timeUs": 20000,
+   "inputs": {},
+   "tasksRun": [
+    0
+   ],
+   "ramCrc32": "a2fe9691",
+   "outputs": "0000000000000000"
+  }
+ ]
+}
